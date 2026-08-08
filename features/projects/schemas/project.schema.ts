@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { ProjectItem } from "../types/project";
+import type { ProjectItem } from "../types/project.types";
 
 export const projectSchema: yup.ObjectSchema<ProjectItem> = yup.object({
   name: yup.string().required(),

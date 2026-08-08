@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { FactItem } from "../types/fact";
+import type { FactItem } from "../types/fact.types";
 
 export const factSchema: yup.ObjectSchema<FactItem> = yup.object({
   k: yup.string().required(),

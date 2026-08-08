@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { TechItem } from "../types/tech";
+import type { TechItem } from "../types/tech.types";
 
 export const techItemSchema: yup.ObjectSchema<TechItem> = yup.object({
   name: yup.string().required(),

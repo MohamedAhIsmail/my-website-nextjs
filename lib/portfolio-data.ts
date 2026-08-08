@@ -7,7 +7,7 @@ import type {
   SocialItem,
   FactItem,
   ServiceItem,
-} from "@/types/portfolio";
+} from "@/types/portfolio.types";
 
 export type {
   TechItem,

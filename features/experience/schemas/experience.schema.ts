@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { ExperienceItem, WorkType } from "../types/experience";
+import type { ExperienceItem, WorkType } from "../types/experience.types";
 
 const WORK_TYPES: WorkType[] = ["Remote", "On-site", "Hybrid"];
 

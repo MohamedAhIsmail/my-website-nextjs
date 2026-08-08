@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { CertificationItem } from "../types/certification";
+import type { CertificationItem } from "../types/certification.types";
 
 export const certificationSchema: yup.ObjectSchema<CertificationItem> = yup.object({
   t: yup.string().required(),

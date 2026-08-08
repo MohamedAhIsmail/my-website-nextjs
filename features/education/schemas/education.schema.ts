@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import type { EducationItem } from "../types/education";
+import type { EducationItem } from "../types/education.types";
 
 export const educationItemSchema: yup.ObjectSchema<EducationItem> = yup.object({
   degree: yup.string().required(),
