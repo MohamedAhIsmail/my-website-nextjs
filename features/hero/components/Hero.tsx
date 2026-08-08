@@ -9,7 +9,7 @@ import {
   cardItem,
   hoverTransition,
 } from "@/lib/motion";
-import { Icon, SocialIcon } from "./icons";
+import { Icon, SocialIcon } from "@/components/icons";
 
 /* Each hero element slides up on page load */
 function heroItem(delay: number) {

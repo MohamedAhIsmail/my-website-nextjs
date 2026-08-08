@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FadeIn } from "./FadeIn";
+import { FadeIn } from "@/components/FadeIn";
 import { PORTFOLIO } from "@/lib/portfolio-data";
 import { fadeUp, viewport } from "@/lib/motion";
 

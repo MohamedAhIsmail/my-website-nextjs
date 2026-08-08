@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FadeIn } from "./FadeIn";
+import { FadeIn } from "@/components/FadeIn";
 import { PORTFOLIO } from "@/lib/portfolio-data";
 import {
   staggerContainer,
@@ -9,7 +9,7 @@ import {
   viewport,
   hoverTransition,
 } from "@/lib/motion";
-import { Icon } from "./icons";
+import { Icon } from "@/components/icons";
 
 export function Projects() {
   return (

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { FadeIn } from "./FadeIn";
+import { FadeIn } from "@/components/FadeIn";
 import { PORTFOLIO, getIconUrl, type TechItem } from "@/lib/portfolio-data";
 
 function Hex({ tech, delay }: { tech: TechItem; delay: number }) {

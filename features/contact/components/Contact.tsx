@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { PORTFOLIO } from "@/lib/portfolio-data";
 import { fadeUp, viewport, hoverTransition } from "@/lib/motion";
-import { Icon } from "./icons";
+import { Icon } from "@/components/icons";
 
 export function Contact() {
   return (

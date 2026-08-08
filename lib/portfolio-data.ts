@@ -30,6 +30,9 @@ import experience from "@/data/experience.json";
 import education from "@/data/education.json";
 import certifications from "@/data/certifications.json";
 
+export const PROFILE = profile;
+export const SOCIALS = socials as SocialItem[];
+
 export const PORTFOLIO = {
   ...profile,
   facts: facts as FactItem[],
