@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Rubik, Playfair_Display } from "next/font/google";
 import "../styles/globals.css";
 import { cn } from "@/lib/utils";
-import { AppProviders } from "@/providers/app-providers";
+import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import profile from "@/data/profile.json";
