@@ -334,13 +334,13 @@ body {
 .hex .tech-ic {
   width: clamp(26px, calc(var(--hex-w) * 0.36), 38px);
   height: clamp(26px, calc(var(--hex-w) * 0.36), 38px);
-  object-fit: contain;
+  color: var(--tech-color, var(--foreground));
   transition:
     transform 0.22s ease,
-    filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .dark .hex .tech-ic {
-  filter: brightness(0) invert(1);
+  color: #fff;
 }
 .hex .tech-label {
   font-size: clamp(9px, calc(var(--hex-w) * 0.13), 11px);
@@ -359,7 +359,7 @@ body {
   background: var(--primary);
 }
 .hex:hover .tech-ic {
-  filter: brightness(0) invert(1);
+  color: #fff;
 }
 .hex:hover .tech-label {
   color: #fff;
@@ -369,7 +369,7 @@ body {
   background: var(--primary-soft);
 }
 .dark .hex:hover .tech-ic {
-  filter: brightness(0) invert(1);
+  color: #fff;
 }
 
 /* ============================================================

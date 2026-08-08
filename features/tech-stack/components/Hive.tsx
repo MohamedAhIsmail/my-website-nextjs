@@ -3,9 +3,12 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO, getIconUrl, type TechItem } from "@/lib/portfolio-data";
+import { PORTFOLIO, type TechItem } from "@/lib/portfolio-data";
+import { TECH_ICONS } from "./tech-icons";
 
 function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
+  const TechIcon = TECH_ICONS[tech.slug];
+
   return (
     <motion.div
       className="hex"
@@ -21,12 +24,14 @@ function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
       }}
     >
       <div className="hex-inner">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <TechIcon
           className="tech-ic"
-          src={getIconUrl(tech)}
-          alt={tech.name}
-          loading="lazy"
+          aria-hidden="true"
+          style={
+            tech.color
+              ? ({ "--tech-color": `#${tech.color}` } as React.CSSProperties)
+              : undefined
+          }
         />
         <span className="tech-label">{tech.name}</span>
       </div>

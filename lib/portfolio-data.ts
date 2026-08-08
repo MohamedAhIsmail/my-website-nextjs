@@ -44,9 +44,3 @@ export const PORTFOLIO = {
   education: education as EducationItem[],
   certifications: certifications as CertificationItem[],
 };
-
-export function getIconUrl(tech: TechItem): string {
-  if (tech.url) return tech.url;
-  const color = tech.color ?? "888888";
-  return `https://cdn.simpleicons.org/${tech.slug}/${color}`;
-}

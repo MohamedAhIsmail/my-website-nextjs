@@ -17,7 +17,7 @@
     "name": "CSS",
     "slug": "css3",
     "group": "Frontend",
-    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-plain.svg"
+    "color": "1572B6"
   },
   {
     "name": "JavaScript",
@@ -74,13 +74,13 @@
     "name": "Git",
     "slug": "git",
     "group": "Tools",
-    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-plain.svg"
+    "color": "F05032"
   },
   {
     "name": "npm",
     "slug": "npm",
     "group": "Tools",
-    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/npm/npm-original-wordmark.svg"
+    "color": "CB3837"
   },
   { "name": "Figma", "slug": "figma", "group": "Tools", "color": "F24E1E" },
   { "name": "Jira", "slug": "jira", "group": "Tools", "color": "0052CC" },
