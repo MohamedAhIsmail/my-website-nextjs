@@ -2,11 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useLenis } from "lenis/react";
 import { hoverTransition, EASE } from "@/lib/motion";
 import { Icon } from "./icons";
 
+/* Cubic ease-in: crawls away from the bottom and keeps accelerating the whole
+   way up, so the scroll starts slow and then takes off. */
+const easeInCubic = (t: number) => t ** 3;
+
 export function ScrollTop() {
   const [show, setShow] = useState(false);
+  const lenis = useLenis();
 
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 600);
@@ -15,10 +21,18 @@ export function ScrollTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 2.2, easing: easeInCubic });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <motion.button
       aria-label="Scroll to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={scrollToTop}
       animate={
         show
           ? { opacity: 1, y: 0, scale: 1, pointerEvents: "auto" }

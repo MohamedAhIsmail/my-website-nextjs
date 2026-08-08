@@ -10,14 +10,14 @@
     "name": "Angular",
     "slug": "angular",
     "group": "Frontend",
-    "color": "DD0031"
+    "color": "0F0F11"
   },
   { "name": "HTML", "slug": "html5", "group": "Frontend", "color": "E34F26" },
   {
     "name": "CSS",
     "slug": "css3",
     "group": "Frontend",
-    "color": "1572B6"
+    "color": "663399"
   },
   {
     "name": "JavaScript",
@@ -53,7 +53,7 @@
     "name": "Express",
     "slug": "express",
     "group": "Backend",
-    "color": "000000"
+    "color": "0A0A0A"
   },
   { "name": "NestJS", "slug": "nestjs", "group": "Backend", "color": "E0234E" },
   {
@@ -67,14 +67,14 @@
     "name": "Supabase",
     "slug": "supabase",
     "group": "Data",
-    "color": "3ECF8E"
+    "color": "3FCF8E"
   },
   { "name": "GitHub", "slug": "github", "group": "Tools", "color": "181717" },
   {
     "name": "Git",
     "slug": "git",
     "group": "Tools",
-    "color": "F05032"
+    "color": "F03C2E"
   },
   {
     "name": "npm",

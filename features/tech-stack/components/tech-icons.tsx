@@ -1,4 +1,5 @@
 import type { IconType } from "react-icons";
+import { FaNpm } from "react-icons/fa";
 import {
   SiReact,
   SiNextdotjs,
@@ -17,7 +18,6 @@ import {
   SiSupabase,
   SiGithub,
   SiGit,
-  SiNpm,
   SiFigma,
   SiJira,
   SiBitbucket,
@@ -42,7 +42,7 @@ export const TECH_ICONS: Record<string, IconType> = {
   supabase: SiSupabase,
   github: SiGithub,
   git: SiGit,
-  npm: SiNpm,
+  npm: FaNpm,
   figma: SiFigma,
   jira: SiJira,
   bitbucket: SiBitbucket,
