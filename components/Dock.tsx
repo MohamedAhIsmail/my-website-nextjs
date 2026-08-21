@@ -1,9 +1,25 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
 import { Icon } from "./icons";
+
+/* Reports false on the server and through hydration, then true. Lets the dock
+   render server-matching markup first and swap in theme-dependent text after. */
+const neverChanges = () => () => {};
+const useHydrated = () =>
+  useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
 
 const DOCK_ITEMS = [
   { id: "top", label: "Home", icon: "home" },
@@ -71,11 +87,17 @@ export function Dock() {
     };
   }, [hover, active]);
 
+  /* next-themes cannot know the stored theme while rendering on the server, so
+     the first client render has to match the server exactly. The icons switch
+     in CSS instead (next-themes sets .dark before paint, so there is no flash);
+     only the tooltip text waits for hydration, and it is never seen before hover. */
+  const hydrated = useHydrated();
+
   const toggleTheme = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }, [resolvedTheme, setTheme]);
 
-  const isDark = resolvedTheme !== "light";
+  const isDark = !hydrated || resolvedTheme !== "light";
 
   return (
     <nav
@@ -131,7 +153,8 @@ export function Dock() {
         data-tip={isDark ? "Light mode" : "Dark mode"}
         aria-label="Toggle theme"
       >
-        <Icon name={isDark ? "sun" : "moon"} />
+        <Icon name="sun" className="hidden dark:block" />
+        <Icon name="moon" className="block dark:hidden" />
       </button>
     </nav>
   );
