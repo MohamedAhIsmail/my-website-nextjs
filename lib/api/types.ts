@@ -117,6 +117,8 @@ export interface ApiCertification {
   expiryDate?: Blank<string>;
   credentialUrl?: Blank<string>;
   logoUrl?: Blank<string>;
+  /** Picture of the certificate itself. */
+  imageUrl?: Blank<string>;
 }
 
 export interface ApiService {

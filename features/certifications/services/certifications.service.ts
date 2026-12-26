@@ -24,5 +24,6 @@ export const toCertifications = (
       .filter(Boolean)
       .join(" · "),
     logo: record.logoUrl || undefined,
+    image: record.imageUrl || undefined,
     url: record.credentialUrl || undefined,
   }));

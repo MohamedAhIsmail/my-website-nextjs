@@ -1,23 +1,32 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { SectionHeading } from "@/components/SectionHeading";
+import { staggerContainer, viewport } from "@/lib/motion";
+import { useCertificatePreview } from "../hooks/useCertificatePreview";
 import {
-  staggerContainer,
-  cardItem,
-  viewport,
-  hoverTransition,
-} from "@/lib/motion";
-import { MaybeLink } from "@/components/MaybeLink";
-import { RecordLogo } from "@/components/RecordLogo";
-import { Icon } from "@/components/icons";
-import type { CertificationItem } from "../types/certification.types";
+  hasPicture,
+  type CertificationItem,
+  type PicturedCertification,
+} from "../types/certification.types";
+import { CertificateDialog } from "./CertificateDialog";
+import { CertificatePreview } from "./CertificatePreview";
+import { CertificationCard } from "./CertificationCard";
 
 export function Certifications({
   certifications,
 }: {
   certifications: CertificationItem[];
 }) {
+  const { preview, show, keep, hide, hideSoon } = useCertificatePreview();
+  const [opened, setOpened] = useState<PicturedCertification | null>(null);
+
+  const open = (item: PicturedCertification) => {
+    hide();
+    setOpened(item);
+  };
+
   return (
     <section className="section wrap" id="certifications">
       <SectionHeading
@@ -34,29 +43,37 @@ export function Certifications({
         whileInView="visible"
         viewport={viewport}
       >
-        {certifications.map((c) => (
-          <motion.div
-            key={c.id}
-            variants={cardItem}
-            whileHover={{ x: 3, transition: hoverTransition }}
-            className="flex items-center gap-3.5 border border-border bg-card rounded-xl px-4 py-3.5 transition-[border-color] duration-300 hover:border-primary-line"
-          >
-            {c.logo ? (
-              <RecordLogo src={c.logo} />
-            ) : (
-              <span className="w-10 h-10 rounded-[10px] grid place-items-center shrink-0 bg-primary-soft text-primary border border-primary-line [&_svg]:w-5 [&_svg]:h-5">
-                <Icon name="award" />
-              </span>
-            )}
-            <div>
-              <div className="font-semibold text-body">
-                <MaybeLink href={c.url}>{c.title}</MaybeLink>
-              </div>
-              <div className="text-muted-foreground text-sm">{c.subtitle}</div>
-            </div>
-          </motion.div>
-        ))}
+        {certifications.map((item) =>
+          hasPicture(item) ? (
+            <CertificationCard
+              key={item.id}
+              item={item}
+              onOpen={() => open(item)}
+              onEnter={(card, pointerX) => {
+                /* Closing the dialog hands focus back to the card. */
+                if (!opened) show(item, card, pointerX);
+              }}
+              onLeave={hideSoon}
+            />
+          ) : (
+            <CertificationCard key={item.id} item={item} />
+          ),
+        )}
       </motion.div>
+
+      {preview && (
+        <CertificatePreview
+          key={preview.item.id}
+          item={preview.item}
+          anchor={preview.anchor}
+          onPointerEnter={keep}
+          onPointerLeave={hideSoon}
+          onClick={() => open(preview.item)}
+        />
+      )}
+      {opened && (
+        <CertificateDialog item={opened} onClose={() => setOpened(null)} />
+      )}
     </section>
   );
 }
