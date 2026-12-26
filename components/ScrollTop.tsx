@@ -32,6 +32,7 @@ export function ScrollTop() {
   return (
     <motion.button
       aria-label="Scroll to top"
+      inert={!show}
       onClick={scrollToTop}
       animate={
         show

@@ -21,8 +21,9 @@
   --accent: oklch(0.96 0.008 264);
   --accent-foreground: oklch(0.22 0.012 264);
 
-  --primary: oklch(0.6 0.05 60);
-  --primary-strong: oklch(0.53 0.05 60);
+  /* Dark enough to read as small text on white and on its own soft tint. */
+  --primary: oklch(0.52 0.05 60);
+  --primary-strong: oklch(0.45 0.05 60);
   --primary-foreground: oklch(0.99 0.01 80);
   --primary-soft: oklch(0.6 0.05 60 / 0.12);
   --primary-line: oklch(0.6 0.05 60 / 0.3);
@@ -59,7 +60,7 @@
   --primary-soft: oklch(0.815 0.038 66 / 0.14);
   --primary-line: oklch(0.815 0.038 66 / 0.34);
 
-  --destructive: oklch(0.62 0.21 22);
+  --destructive: oklch(0.65 0.2 22);
 
   --border: oklch(0.29 0.012 264);
   --input: oklch(0.28 0.012 264);
@@ -137,6 +138,8 @@ html {
     transparent;
   scrollbar-width: thin;
   overflow-x: hidden;
+  /* The browser's own page colour, stated so contrast checkers can read it. */
+  background-color: Canvas;
 }
 html {
   color-scheme: light;

@@ -36,7 +36,7 @@ export function Certifications({
       />
 
       <motion.div
-        className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]"
+        className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]"
         variants={staggerContainer}
         custom={0.08}
         initial="hidden"
