@@ -6,6 +6,7 @@ import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@/components/Analytics";
 import { Maintenance } from "@/components/Maintenance";
+import { Snow } from "@/features/snow/components/Snow";
 import { getSnapshot } from "@/lib/api/snapshot";
 import { toSite } from "@/lib/site";
 
@@ -102,6 +103,7 @@ export default async function RootLayout({
             children
           )}
           <Footer text={site.footerText} />
+          <Snow />
         </AppProviders>
         <Analytics {...site.analytics} />
       </body>
