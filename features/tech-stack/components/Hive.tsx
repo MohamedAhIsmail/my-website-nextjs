@@ -57,7 +57,7 @@ export function Hive({ tech }: { tech: TechItem[] }) {
       <SectionHeading
         eyebrow="Tech stack"
         title="Tools I build with"
-        description="The tools I use to build fast, responsive websites and interfaces."
+        description="A focused, battle-tested stack for shipping full-stack products fast."
         centered
       />
 
