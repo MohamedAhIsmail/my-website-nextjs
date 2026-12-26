@@ -45,6 +45,8 @@ export interface ApiSettings {
   themeColor?: Blank<string>;
   footerText?: Blank<string>;
   maintenanceMode?: boolean;
+  /** Missing when the backend is older than this field. */
+  snowEnabled?: Blank<boolean>;
 }
 
 export interface ApiProject {

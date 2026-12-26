@@ -103,7 +103,7 @@ export default async function RootLayout({
             children
           )}
           <Footer text={site.footerText} />
-          <Snow />
+          {site.hasSnow && <Snow />}
         </AppProviders>
         <Analytics {...site.analytics} />
       </body>

@@ -29,6 +29,7 @@ export function toSite({ settings, profile }: Snapshot) {
     bingVerification: settings?.bingSiteVerification || undefined,
     footerText: settings?.footerText || `© ${new Date().getFullYear()} ${name}`,
     isInMaintenance: settings?.maintenanceMode ?? false,
+    hasSnow: settings?.snowEnabled ?? true,
     analytics: {
       googleAnalyticsId: settings?.googleAnalyticsId || undefined,
       googleTagManagerId: settings?.googleTagManagerId || undefined,
