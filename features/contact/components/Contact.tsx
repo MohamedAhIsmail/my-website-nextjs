@@ -20,7 +20,7 @@ export function Contact({ email, phone, socials, apiUrl }: ContactProps) {
   return (
     <section className="section wrap" id="contact">
       <motion.div
-        className="contact-card border border-border bg-card rounded-[22px] p-10 text-center relative overflow-hidden"
+        className="contact-card border border-border bg-card rounded-[22px] px-5 py-8 sm:p-10 text-center relative overflow-hidden"
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"

@@ -11,7 +11,7 @@ export function ProjectPage({ project }: { project: ProjectStory }) {
   return (
     <>
       <div className="bg-dots" aria-hidden="true" />
-      <main className="wrap max-w-205 pt-10">
+      <main className="w-full max-w-205 mx-auto px-6 pt-10">
         <Link
           href="/#projects"
           className="text-sm font-medium text-muted-foreground no-underline hover:text-primary"
