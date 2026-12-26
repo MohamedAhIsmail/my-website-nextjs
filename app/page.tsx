@@ -3,6 +3,7 @@ import { Dock } from "@/components/Dock";
 import { Hero } from "@/features/hero/components/Hero";
 import { Services } from "@/features/services/components/Services";
 import { Hive } from "@/features/tech-stack/components/Hive";
+import { Skills } from "@/features/skills/components/Skills";
 import { Projects } from "@/features/projects/components/Projects";
 import { Experience } from "@/features/experience/components/Experience";
 import { Education } from "@/features/education/components/Education";
@@ -18,6 +19,7 @@ import {
 import { toFacts } from "@/features/hero/services/hero.service";
 import { toServices } from "@/features/services/services/services.service";
 import { toTech } from "@/features/tech-stack/services/tech.service";
+import { toSkillGroups } from "@/features/skills/services/skills.service";
 import { toProject } from "@/features/projects/services/projects.service";
 import { toTestimonials } from "@/features/testimonials/services/testimonials.service";
 import { toExperience } from "@/features/experience/services/experience.service";
@@ -28,6 +30,8 @@ export default async function Home() {
   const snapshot = await getSnapshot();
   const profile = toProfile(snapshot.profile);
   const socials = toSocials(snapshot.profile);
+
+  const skillGroups = toSkillGroups(snapshot.skills, snapshot.techStack);
 
   /* A section with nothing in it is left out, along with its dock button. */
   const sections = [
@@ -57,6 +61,7 @@ export default async function Home() {
           <Services services={toServices(snapshot.services)} />
         )}
         {has("stack") && <Hive tech={toTech(snapshot.techStack)} />}
+        {skillGroups.length > 0 && <Skills groups={skillGroups} />}
         {has("projects") && (
           <Projects projects={snapshot.projects.map(toProject)} />
         )}
