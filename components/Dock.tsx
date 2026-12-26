@@ -30,7 +30,12 @@ const DOCK_ITEMS = [
   { id: "education", label: "Education", icon: "graduation" },
 ] as const;
 
-export function Dock() {
+interface DockProps {
+  /** Ids of sections the page left out. */
+  hidden: string[];
+}
+
+export function Dock({ hidden }: DockProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [active, setActive] = useState("top");
   const [hover, setHover] = useState<string | null>(null);
@@ -125,7 +130,7 @@ export function Dock() {
         }}
       />
 
-      {DOCK_ITEMS.map((d) => (
+      {DOCK_ITEMS.filter((d) => !hidden.includes(d.id)).map((d) => (
         <a
           key={d.id}
           href={"#" + d.id}

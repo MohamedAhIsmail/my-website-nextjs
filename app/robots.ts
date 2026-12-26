@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
-import seo from "@/data/seo.json";
+import { getSnapshot } from "@/lib/api/snapshot";
+import { toSite } from "@/lib/site";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { url } = toSite(await getSnapshot());
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${seo.url}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: `${url}/sitemap.xml`,
   };
 }

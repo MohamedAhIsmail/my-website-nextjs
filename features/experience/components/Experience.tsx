@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion } from "framer-motion";
 import { SectionHeading } from "@/components/SectionHeading";
 import { fadeUp, viewport } from "@/lib/motion";
@@ -17,7 +18,7 @@ export function Experience({ experience }: { experience: ExperienceItem[] }) {
       <div className="timeline relative max-w-205">
         {experience.map((e, i) => (
           <motion.div
-            key={i}
+            key={e.id}
             className="relative pl-9.5 pb-9 last:pb-0"
             variants={fadeUp}
             custom={i * 0.12}
@@ -36,11 +37,12 @@ export function Experience({ experience }: { experience: ExperienceItem[] }) {
               </span>
             </div>
             <p className="text-muted-foreground text-sm mt-1 mb-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span>{e.contract}</span>
-              <span className="text-border">·</span>
-              <span>{e.workType}</span>
-              <span className="text-border">·</span>
-              <span>{e.location}</span>
+              {e.details.map((detail, j) => (
+                <Fragment key={detail}>
+                  {j > 0 && <span className="text-border">·</span>}
+                  <span>{detail}</span>
+                </Fragment>
+              ))}
             </p>
             <ul className="tl-bullets mt-3.5 p-0 list-none flex flex-col gap-2">
               {e.bullets.map((b, j) => (

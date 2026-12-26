@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
-import { profile, socials } from "@/features/profile/services/profile.service";
-import seo from "@/data/seo.json";
+import { getSnapshot } from "@/lib/api/snapshot";
+import { toSite } from "@/lib/site";
 
 const rubik = Rubik({
   subsets: ["latin"],
@@ -23,77 +23,66 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(seo.url),
+export async function generateMetadata(): Promise<Metadata> {
+  const snapshot = await getSnapshot();
+  const site = toSite(snapshot);
+  const author = snapshot.profile.fullName;
 
-  title: {
-    default: seo.title,
-    template: `%s | ${profile.name}`,
-  },
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: site.title, template: `%s | ${site.name}` },
+    description: site.description,
+    keywords: site.keywords,
+    authors: [{ name: author }],
+    creator: author,
+    publisher: author,
 
-  description: seo.description,
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: site.url,
+      siteName: site.name,
+      title: site.title,
+      description: site.description,
+      images: [
+        { url: site.ogImage, width: 1200, height: 630, alt: site.title },
+      ],
+    },
 
-  keywords: seo.keywords,
+    twitter: {
+      card: "summary_large_image",
+      title: site.title,
+      description: site.description,
+      creator: site.twitterHandle,
+      images: [site.ogImage],
+    },
 
-  authors: [{ name: profile.name }],
-  creator: profile.name,
-  publisher: profile.name,
-
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: seo.url,
-    siteName: profile.name,
-    title: seo.title,
-    description: seo.description,
-    images: [
-      {
-        url: seo.ogImage,
-        width: 1200,
-        height: 630,
-        alt: seo.title,
-      },
-    ],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: seo.title,
-    description: seo.description,
-    creator: seo.twitterHandle || undefined,
-    images: [seo.ogImage],
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
 
-  alternates: {
-    canonical: seo.url,
-  },
+    alternates: { canonical: site.url },
+    verification: { google: site.googleVerification },
+    category: "technology",
+  };
+}
 
-  verification: {
-    google: seo.googleVerification || undefined,
-  },
-
-  category: "technology",
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const githubUrl = socials.find((s) => s.id === "github")?.href ?? seo.url;
-  const linkedinUrl = socials.find((s) => s.id === "linkedin")?.href ?? seo.url;
+  const snapshot = await getSnapshot();
+  const { profile } = snapshot;
+  const site = toSite(snapshot);
 
   return (
     <html
@@ -104,15 +93,14 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <JsonLd
-          url={seo.url}
-          name={profile.name}
-          role={profile.role}
-          description={seo.description}
-          location={profile.location}
-          email={profile.email}
-          githubUrl={githubUrl}
-          linkedinUrl={linkedinUrl}
-          image={`${seo.url}${seo.ogImage}`}
+          url={site.url}
+          name={profile.fullName}
+          role={profile.headline ?? ""}
+          description={site.description}
+          location={profile.location ?? ""}
+          email={profile.email ?? ""}
+          links={profile.socials.map(({ url }) => url)}
+          image={site.ogImage}
         />
         <AppProviders>
           {children}

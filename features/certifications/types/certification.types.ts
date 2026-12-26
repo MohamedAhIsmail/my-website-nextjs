@@ -1,4 +1,5 @@
 export interface CertificationItem {
-  t: string;
-  s: string;
+  id: string;
+  title: string;
+  subtitle: string;
 }

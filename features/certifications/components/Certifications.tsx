@@ -34,7 +34,7 @@ export function Certifications({
       >
         {certifications.map((c) => (
           <motion.div
-            key={c.t}
+            key={c.id}
             variants={cardItem}
             whileHover={{ x: 3, transition: hoverTransition }}
             className="flex items-center gap-3.5 border border-border bg-card rounded-xl px-4 py-3.5 transition-[border-color] duration-300 hover:border-primary-line"
@@ -43,8 +43,8 @@ export function Certifications({
               <Icon name="award" />
             </span>
             <div>
-              <div className="font-semibold text-body">{c.t}</div>
-              <div className="text-muted-foreground text-sm">{c.s}</div>
+              <div className="font-semibold text-body">{c.title}</div>
+              <div className="text-muted-foreground text-sm">{c.subtitle}</div>
             </div>
           </motion.div>
         ))}

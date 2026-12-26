@@ -8,7 +8,7 @@ import {
   cardItem,
   hoverTransition,
 } from "@/lib/motion";
-import { Icon, SocialIcon } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import type {
   Profile,
   SocialItem,
@@ -19,6 +19,8 @@ interface HeroProps {
   profile: Profile;
   socials: SocialItem[];
   facts: FactItem[];
+  /** False when there are no projects for the button to lead to. */
+  showWork: boolean;
 }
 
 /* Each hero element slides up on page load */
@@ -30,7 +32,7 @@ function heroItem(delay: number) {
   };
 }
 
-export function Hero({ profile, socials, facts }: HeroProps) {
+export function Hero({ profile, socials, facts, showWork }: HeroProps) {
   return (
     <header
       id="top"
@@ -39,12 +41,12 @@ export function Hero({ profile, socials, facts }: HeroProps) {
       <div className="w-full text-center">
         <motion.div className="flex justify-center mb-6" {...heroItem(0)}>
           <Image
-            src="/image.jpg"
-            alt={`${profile.name} — ${profile.role}`}
+            src={profile.avatar}
+            alt={[profile.name, profile.role].filter(Boolean).join(" — ")}
             width={148}
             height={148}
             priority
-            className="w-37 h-37 rounded-full border border-border shadow-md bg-card outline-4 outline-primary-soft outline-offset-[5px]"
+            className="w-37 h-37 rounded-full object-cover border border-border shadow-md bg-card outline-4 outline-primary-soft outline-offset-[5px]"
           />
         </motion.div>
 
@@ -68,7 +70,7 @@ export function Hero({ profile, socials, facts }: HeroProps) {
         >
           {socials.map((s) => (
             <motion.a
-              key={s.id}
+              key={s.href}
               href={s.href}
               aria-label={s.label}
               title={s.label}
@@ -81,7 +83,7 @@ export function Hero({ profile, socials, facts }: HeroProps) {
               whileHover={{ y: -2, transition: hoverTransition }}
               className="w-10 h-10 grid place-items-center rounded-[10px] border border-border bg-card text-muted-foreground transition-[color,border-color,background-color] duration-200 ease-out hover:text-primary hover:border-primary-line hover:bg-primary-soft [&_svg]:w-4.5 [&_svg]:h-4.5"
             >
-              <SocialIcon icon={s.icon} />
+              {s.icon}
             </motion.a>
           ))}
         </motion.div>
@@ -107,15 +109,15 @@ export function Hero({ profile, socials, facts }: HeroProps) {
         >
           {facts.map((f) => (
             <motion.div
-              key={f.k}
+              key={f.label}
               variants={cardItem}
               className="border border-border bg-card rounded-xl p-4 text-center"
             >
               <div className="text-muted-foreground text-caption font-mono uppercase tracking-[0.08em]">
-                {f.k}
+                {f.label}
               </div>
               <div className="font-semibold text-sm mt-1.5 flex items-center justify-center gap-2 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-primary">
-                <Icon name={f.icon} /> {f.v}
+                <Icon name={f.icon} /> {f.value}
               </div>
             </motion.div>
           ))}
@@ -125,13 +127,15 @@ export function Hero({ profile, socials, facts }: HeroProps) {
           className="flex flex-wrap gap-3 mt-7 justify-center"
           {...heroItem(0.55)}
         >
-          <motion.a
-            href="#projects"
-            whileHover={{ y: -2, transition: hoverTransition }}
-            className="inline-flex items-center justify-center gap-2 font-medium text-body px-4.5 py-2.5 rounded-[10px] no-underline whitespace-nowrap min-w-44 bg-primary text-primary-foreground transition-[background-color,color,box-shadow] duration-200 ease-out hover:bg-primary-strong [&_svg]:w-4 [&_svg]:h-4"
-          >
-            <Icon name="layers" /> View my work
-          </motion.a>
+          {showWork && (
+            <motion.a
+              href="#projects"
+              whileHover={{ y: -2, transition: hoverTransition }}
+              className="inline-flex items-center justify-center gap-2 font-medium text-body px-4.5 py-2.5 rounded-[10px] no-underline whitespace-nowrap min-w-44 bg-primary text-primary-foreground transition-[background-color,color,box-shadow] duration-200 ease-out hover:bg-primary-strong [&_svg]:w-4 [&_svg]:h-4"
+            >
+              <Icon name="layers" /> View my work
+            </motion.a>
+          )}
           <motion.a
             href="#contact"
             whileHover={{ y: -2, transition: hoverTransition }}

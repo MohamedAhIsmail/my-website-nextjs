@@ -233,8 +233,3 @@ export function BrandIcon({ name, ...rest }: IconProps) {
     </svg>
   );
 }
-
-export function SocialIcon({ icon }: { icon: string }) {
-  if (icon === "x") return <BrandIcon name="xtwitter" />;
-  return <Icon name={icon as IconName} />;
-}

@@ -1,13 +1,10 @@
 import type { MetadataRoute } from "next";
-import seo from "@/data/seo.json";
+import { getSnapshot } from "@/lib/api/snapshot";
+import { toSite } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { url } = toSite(await getSnapshot());
   return [
-    {
-      url: seo.url,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
+    { url, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
   ];
 }

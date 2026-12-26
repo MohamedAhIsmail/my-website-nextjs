@@ -1,5 +1,18 @@
-import data from "@/data/experience.json";
-import { experienceSchema } from "../schemas/experience.schema";
+import type { ApiExperience } from "@/lib/api/types";
+import { formatPeriod, toBullets } from "@/lib/format";
 import type { ExperienceItem } from "../types/experience.types";
 
-export const experience: ExperienceItem[] = experienceSchema.validateSync(data);
+export const toExperience = (records: ApiExperience[]): ExperienceItem[] =>
+  records.map((record) => ({
+    id: record.id,
+    role: record.role,
+    company: record.company,
+    date: formatPeriod(record),
+    details: [
+      record.employmentType,
+      record.isRemote ? "Remote" : null,
+      record.location,
+    ].filter((detail): detail is string => Boolean(detail)),
+    bullets: toBullets(record.description, record.highlights),
+    stack: record.technologies,
+  }));

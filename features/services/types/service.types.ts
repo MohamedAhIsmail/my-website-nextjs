@@ -1,8 +1,8 @@
-import type { IconName } from "@/components/icons";
+import type { ReactNode } from "react";
 
 export interface ServiceItem {
-  icon: IconName;
+  id: string;
+  icon: ReactNode;
   title: string;
   desc: string;
-  tags: string[];
 }

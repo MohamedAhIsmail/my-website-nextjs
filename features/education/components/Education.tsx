@@ -17,7 +17,7 @@ export function Education({ education }: { education: EducationItem[] }) {
       <div className="timeline relative max-w-205">
         {education.map((e, i) => (
           <motion.div
-            key={i}
+            key={e.id}
             className="relative pl-9.5 pb-9 last:pb-0"
             variants={fadeUp}
             custom={i * 0.15}

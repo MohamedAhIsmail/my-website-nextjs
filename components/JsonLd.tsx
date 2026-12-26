@@ -5,8 +5,7 @@ interface JsonLdProps {
   description: string;
   location: string;
   email: string;
-  githubUrl: string;
-  linkedinUrl: string;
+  links: string[];
   image: string;
 }
 
@@ -17,8 +16,7 @@ export function JsonLd({
   description,
   location,
   email,
-  githubUrl,
-  linkedinUrl,
+  links,
   image,
 }: JsonLdProps) {
   const person = {
@@ -30,7 +28,7 @@ export function JsonLd({
     url,
     email,
     image,
-    sameAs: [githubUrl, linkedinUrl],
+    sameAs: links,
     address: {
       "@type": "PostalAddress",
       addressLocality: location.split(",")[0]?.trim(),

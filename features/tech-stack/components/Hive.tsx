@@ -3,13 +3,10 @@
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { SectionHeading } from "@/components/SectionHeading";
-import { TECH_ICONS } from "./tech-icons";
 import { useIsMobile } from "../hooks/useIsMobile";
 import type { TechItem } from "../types/tech.types";
 
 function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
-  const TechIcon = TECH_ICONS[tech.slug];
-
   return (
     <motion.div
       className="hex"
@@ -24,18 +21,11 @@ function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
         delay: delay / 1000,
       }}
     >
-      <div className="hex-inner">
-        {TechIcon && (
-          <TechIcon
-            className="tech-ic"
-            aria-hidden="true"
-            style={
-              tech.color
-                ? ({ "--tech-color": `#${tech.color}` } as CSSProperties)
-                : undefined
-            }
-          />
-        )}
+      <div
+        className="hex-inner"
+        style={{ "--tech-color": tech.color } as CSSProperties}
+      >
+        {tech.icon}
         <span className="tech-label">{tech.name}</span>
       </div>
     </motion.div>
@@ -82,7 +72,7 @@ export function Hive({ tech }: { tech: TechItem[] }) {
                 const center = (row.length - 1) / 2;
                 const dist = Math.abs(ci - center);
                 const delay = Math.round(ri * 70 + dist * 50);
-                return <Hex key={t.name} tech={t} delay={delay} />;
+                return <Hex key={t.id} tech={t} delay={delay} />;
               })}
             </div>
           ))}

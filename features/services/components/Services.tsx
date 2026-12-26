@@ -9,7 +9,6 @@ import {
   viewport,
   hoverTransition,
 } from "@/lib/motion";
-import { Icon } from "@/components/icons";
 import type { ServiceItem } from "../types/service.types";
 
 export function Services({ services }: { services: ServiceItem[] }) {
@@ -36,14 +35,14 @@ export function Services({ services }: { services: ServiceItem[] }) {
       >
         {services.map((s) => (
           <motion.article
-            key={s.title}
+            key={s.id}
             variants={cardItem}
             whileHover={{ y: -3, transition: hoverTransition }}
             className="service-card"
             onMouseMove={onMove}
           >
             <div className="w-11.5 h-11.5 rounded-xl grid place-items-center bg-primary-soft text-primary border border-primary-line mb-4.5 [&_svg]:w-5.75 [&_svg]:h-5.75">
-              <Icon name={s.icon} />
+              {s.icon}
             </div>
             <h3 className="text-h3 font-[650] tracking-[-0.01em] mt-0 mb-2">
               {s.title}

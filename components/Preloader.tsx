@@ -6,7 +6,13 @@ import { EASE } from "@/lib/motion";
 
 const DURATION = 4900;
 
-export function Preloader() {
+interface PreloaderProps {
+  name: string;
+  role: string;
+}
+
+export function Preloader({ name, role }: PreloaderProps) {
+  const [firstName, ...otherNames] = name.split(" ");
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -60,24 +66,24 @@ export function Preloader() {
 
             {/* Name */}
             <h1 className="m-0 font-display font-extrabold leading-[0.96] tracking-[-0.02em] text-[clamp(1.6rem,6vw,3.4rem)] text-foreground flex flex-col items-center gap-0.5">
-              {/* "Mohamed" — slides in from left */}
+              {/* First name — slides in from left */}
               <motion.span
                 className="inline-block"
                 initial={{ opacity: 0, x: -54 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.15, ease: EASE, delay: 0.6 }}
               >
-                Mohamed
+                {firstName}
               </motion.span>
 
-              {/* "Elsaka" — slides in from right, italic, primary color */}
+              {/* Other names — slides in from right, italic, primary color */}
               <motion.span
                 className="inline-block italic font-bold text-primary"
                 initial={{ opacity: 0, x: 54 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.15, ease: EASE, delay: 1.0 }}
               >
-                Elsaka
+                {otherNames.join(" ")}
               </motion.span>
             </h1>
 
@@ -117,14 +123,14 @@ export function Preloader() {
                 />
               </svg>
 
-              {/* "Software Engineer" — slides in from right */}
+              {/* Role — slides in from right */}
               <motion.span
                 className="font-mono text-muted-foreground text-[clamp(0.95rem,2.6vw,1.2rem)] self-end mb-2"
                 initial={{ opacity: 0, x: 28 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.9, ease: EASE, delay: 2.95 }}
               >
-                Software Engineer
+                {role}
               </motion.span>
             </div>
           </div>

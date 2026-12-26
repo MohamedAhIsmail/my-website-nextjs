@@ -1,12 +1,10 @@
-export type WorkType = "Remote" | "On-site" | "Hybrid";
-
 export interface ExperienceItem {
+  id: string;
   role: string;
   company: string;
   date: string;
-  contract: string;
-  workType: WorkType;
-  location: string;
+  /** Contract, remote and location, whichever are filled in. */
+  details: string[];
   bullets: string[];
   stack: string[];
 }

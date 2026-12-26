@@ -1,5 +1,12 @@
-import data from "@/data/education.json";
-import { educationSchema } from "../schemas/education.schema";
+import type { ApiEducation } from "@/lib/api/types";
+import { formatPeriod, toBullets } from "@/lib/format";
 import type { EducationItem } from "../types/education.types";
 
-export const education: EducationItem[] = educationSchema.validateSync(data);
+export const toEducation = (records: ApiEducation[]): EducationItem[] =>
+  records.map((record) => ({
+    id: record.id,
+    degree: record.degree,
+    school: record.institution,
+    date: formatPeriod(record),
+    bullets: toBullets(record.description, record.activities),
+  }));
