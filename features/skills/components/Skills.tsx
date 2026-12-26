@@ -1,31 +1,34 @@
 import { FadeIn } from "@/components/FadeIn";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { SkillGroup } from "../types/skill.types";
+import styles from "./Skills.module.css";
 
-/** A small block that sits right under the tech stack. */
+/** What the tech stack's logos can't say: one row per category, in words. */
 export function Skills({ groups }: { groups: SkillGroup[] }) {
   return (
     <section className="section wrap" id="skills">
-      <FadeIn className="max-w-175 mx-auto text-center">
-        <h2 className="text-h3 font-[650] tracking-[-0.01em] m-0">Skills</h2>
-        <div className="flex flex-col gap-5 mt-5">
-          {groups.map(({ category, skills }) => (
-            <div key={category}>
-              <h3 className="text-muted-foreground text-caption font-mono font-normal uppercase tracking-[0.08em] m-0">
+      <SectionHeading
+        eyebrow="Skills"
+        title="Know-how behind the tools"
+        description="The practices, patterns and libraries I work with beyond my main stack."
+      />
+
+      <FadeIn className={styles.panel}>
+        {groups.map(({ category, icon, skills }) => (
+          <div className={styles.row} key={category}>
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className={styles.hex}>{icon}</span>
+              <h3 className="text-body-lg font-[650] tracking-[-0.01em] leading-snug m-0 min-w-0 wrap-break-word">
                 {category}
               </h3>
-              <ul className="flex flex-wrap justify-center gap-2 mt-2.5 mb-0 p-0 list-none">
-                {skills.map(({ id, name }) => (
-                  <li
-                    key={id}
-                    className="text-sm font-medium border border-border bg-card px-3 py-1 rounded-full"
-                  >
-                    {name}
-                  </li>
-                ))}
-              </ul>
             </div>
-          ))}
-        </div>
+            <ul className={styles.list} role="list">
+              {skills.map(({ id, name }) => (
+                <li key={id}>{name}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </FadeIn>
     </section>
   );

@@ -1,5 +1,6 @@
 import type { ApiSkill, ApiTechnology } from "@/lib/api/types";
 import type { SkillGroup } from "../types/skill.types";
+import { categoryIcon } from "./category-icons";
 
 /** Fewer than this looks unfinished, so the block is left out. */
 const MIN_SKILLS = 4;
@@ -22,9 +23,17 @@ export function toSkillGroups(
 
   const groups = new Map<string, SkillGroup>();
   for (const { id, name, category } of shown) {
-    const group = groups.get(category) ?? { category, skills: [] };
+    let group = groups.get(category);
+    if (!group) {
+      const CategoryIcon = categoryIcon(category);
+      group = {
+        category,
+        icon: <CategoryIcon aria-hidden="true" />,
+        skills: [],
+      };
+      groups.set(category, group);
+    }
     group.skills.push({ id, name });
-    groups.set(category, group);
   }
   return [...groups.values()];
 }
