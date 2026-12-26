@@ -19,7 +19,7 @@ export function Projects({ projects }: { projects: ProjectItem[] }) {
       <SectionHeading
         eyebrow="Projects"
         title="Selected work"
-        description="A selection of projects I've designed, built and shipped — spanning full-stack products, backend services and frontend applications."
+        description="A selection of the websites and interfaces I've built."
       />
 
       <motion.div

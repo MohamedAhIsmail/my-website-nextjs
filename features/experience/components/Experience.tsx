@@ -14,7 +14,7 @@ export function Experience({ experience }: { experience: ExperienceItem[] }) {
       <SectionHeading
         eyebrow="Experience"
         title="Where I've worked"
-        description="My journey across frontend, backend and full-stack roles."
+        description="My work across frontend development, WordPress and SEO."
       />
 
       <div className="timeline relative max-w-205">

@@ -23,7 +23,7 @@ export function Services({ services }: { services: ServiceItem[] }) {
       <SectionHeading
         eyebrow="Services"
         title="What I can do for you"
-        description="End-to-end engineering, from the database to the pixels — pick a piece or the whole thing."
+        description="Fast, responsive websites and interfaces, WordPress sites, and the SEO that helps people find them."
       />
 
       <motion.div
