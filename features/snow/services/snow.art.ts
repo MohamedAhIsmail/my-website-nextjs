@@ -1,4 +1,4 @@
-import type { Ball, Bank, SnowTheme } from "../types/snow.types";
+import type { Ball, Bank, Lump, SnowTheme } from "../types/snow.types";
 
 export const STEP = 4;
 /* How far in from the sides of an element its snow begins. */
@@ -169,6 +169,40 @@ export function drawBall(
   context.fillStyle = shading;
   context.beginPath();
   context.arc(0, 0, radius * 0.98, 0, FULL_TURN);
+  context.fill();
+  context.restore();
+}
+
+export function drawLump(
+  context: CanvasRenderingContext2D,
+  { x, y, size, angle, corners }: Lump,
+  texture: CanvasPattern,
+  theme: SnowTheme,
+) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.beginPath();
+  /* Curves through the middle of each side round the corners off. */
+  const corner = (i: number) => {
+    const turn = (i / corners.length) * FULL_TURN;
+    const reach = corners[i % corners.length] * size * 1.12;
+    return [Math.cos(turn) * reach, Math.sin(turn) * reach];
+  };
+  for (let i = 0; i <= corners.length; i++) {
+    const [fromX, fromY] = corner(i);
+    const [toX, toY] = corner(i + 1);
+    const middleX = (fromX + toX) / 2;
+    const middleY = (fromY + toY) / 2;
+    if (i === 0) context.moveTo(middleX, middleY);
+    else context.quadraticCurveTo(fromX, fromY, middleX, middleY);
+  }
+  context.closePath();
+  context.lineJoin = "round";
+  context.strokeStyle = theme.outline;
+  context.lineWidth = 0.75;
+  context.stroke();
+  context.fillStyle = texture;
   context.fill();
   context.restore();
 }

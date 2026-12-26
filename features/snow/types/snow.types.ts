@@ -22,6 +22,17 @@ export interface Crumb {
   target: Ball | null;
 }
 
+/* A lump broken off a ball. It tumbles, comes to rest and sinks in. */
+export interface Lump {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  angle: number;
+  corners: number[];
+}
+
 export interface Ball {
   x: number;
   y: number;
@@ -42,8 +53,6 @@ export interface Ball {
   isResting: boolean;
   /* Broken loose: turns into a heap wherever it lands. */
   isFragile: boolean;
-  /* Seconds left of falling apart into a heap, or 0. */
-  spreading: number;
   /* From 0 to 1, as a snowman's face and arms appear. */
   dressed: number;
   idle: number;
@@ -60,8 +69,8 @@ export interface Bank {
   limits: Float32Array;
   isSeen: boolean;
   isReady: boolean;
-  /* Scraped snow that is not yet enough for a ball. */
-  loose: number;
+  /* From 1 to 0 as disturbed snow settles into its new shape. */
+  unrest: number;
 }
 
 export interface SnowTheme {

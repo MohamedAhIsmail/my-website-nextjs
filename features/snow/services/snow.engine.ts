@@ -1,4 +1,11 @@
-import type { Ball, Bank, Crumb, Flake, SnowTheme } from "../types/snow.types";
+import type {
+  Ball,
+  Bank,
+  Crumb,
+  Flake,
+  Lump,
+  SnowTheme,
+} from "../types/snow.types";
 import {
   DARK,
   EDGE,
@@ -9,6 +16,7 @@ import {
   drawBall,
   drawBank,
   drawFace,
+  drawLump,
   paperTexture,
   rounding,
 } from "./snow.art";
@@ -18,23 +26,28 @@ const GRAVITY = 1100;
 const TICK = 1 / 120;
 const BANK_DEPTH = 20;
 const FLOOR_DEPTH = 30;
-const HEAP_DEPTH = 50;
+const HEAP_DEPTH = 56;
 /* The steepest side that snow holds, as rise over run. */
-const REPOSE = 0.6;
+const REPOSE = 0.55;
 /* What is left behind when snow is scraped away. */
 const RESIDUE = 1.2;
-const MIN_RADIUS = 4;
+const MIN_RADIUS = 3;
+/* Balls grow bigger on the floor than over the text above a card. */
 const MAX_RADIUS = 24;
+const MAX_FLOOR_RADIUS = 42;
 const MAX_BALLS = 16;
 const MAX_CRUMBS = 260;
+const MAX_LUMPS = 70;
 /* Loose snow is packed tighter in a ball. */
 const PACKING = 0.55;
-/* The least snow a hand picks up. */
+/* The least snow that starts to roll, and that a hand picks up. */
+const ROLLABLE = 90;
 const HANDFUL = 1000;
+/* How much snow lands with one flake. */
+const FLURRY = 62;
 const TALLEST_STACK = 3;
-/* Landing faster than this, a ball falls apart into a heap. */
-const SPREAD_SPEED = 430;
-const SPREAD_SECONDS = 0.38;
+/* Landing faster than this, a ball breaks. */
+const BREAK_SPEED = 500;
 /* A swipe this fast knocks a snowman down. */
 const DEMOLISH_SPEED = 900;
 /* Seconds before a forgotten ball starts to melt. */
@@ -51,6 +64,8 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
+
+const fallSpeed = (depth: number) => 32 + depth * 44;
 
 const radiusOf = (area: number) => Math.sqrt((area * PACKING) / Math.PI);
 const areaOf = (radius: number) => (Math.PI * radius ** 2) / PACKING;
@@ -69,6 +84,7 @@ export class SnowEngine {
 
   private flakes: Flake[] = [];
   private crumbs: Crumb[] = [];
+  private lumps: Lump[] = [];
   private balls: Ball[] = [];
   private banks: Bank[] = [];
   private floor!: Bank;
@@ -77,6 +93,12 @@ export class SnowEngine {
   private readonly pointer = { x: 0, y: 0, vx: 0, vy: 0, time: 0 };
   private tap = { x: 0, y: 0, time: 0 };
   private held: Ball | null = null;
+  /* The one ball the pointer is rolling along, for as long as it keeps
+     gathering, and which way it is going. */
+  private rolling: { ball: Ball; bank: Bank; way: number } | null = null;
+  private lastRolled = 0;
+  /* How far the pointer has gone back on itself during a stroke. */
+  private backtrack = 0;
   /* The snowman under the pointer when it was pressed. */
   private pressedStack: Ball[] = [];
 
@@ -226,7 +248,7 @@ export class SnowEngine {
       x: random(-30, this.width + 30),
       y,
       vx: 0,
-      vy: 20 + depth * 30,
+      vy: fallSpeed(depth),
       size: 1.1 + depth * 1.7,
       depth,
       phase: random(0, Math.PI * 2),
@@ -283,7 +305,7 @@ export class SnowEngine {
       limits,
       isSeen: !element,
       isReady: !element,
-      loose: 0,
+      unrest: 0,
     };
   }
 
@@ -306,8 +328,7 @@ export class SnowEngine {
     if (this.held) return;
     this.setCursor(this.ballAt(x, y) && !isOnControl(event) ? "grab" : "");
     if (isFirst) return;
-    this.plough(fromX, x, y);
-    this.nudge(fromX, x, y);
+    if (!this.gather(fromX, x, y)) this.nudge(fromX, x, y);
   };
 
   private readonly onPress = (event: PointerEvent) => {
@@ -321,6 +342,7 @@ export class SnowEngine {
     if (!ball) return;
     const stack = this.stackOf(ball);
     this.pressedStack = stack.length > 1 ? stack : [];
+    this.stopRolling();
     this.letGoOf(ball);
     this.held = ball;
     Object.assign(this.pointer, { x, y, vx: 0, vy: 0, time: event.timeStamp });
@@ -376,6 +398,26 @@ export class SnowEngine {
     return bank.isSeen && x >= bank.left && x <= bank.left + bank.width;
   }
 
+  /* Snow only ever gathers where a flake has come down. One flake on screen
+     stands for a small flurry of them. */
+  private lieDown(flake: Flake, bank: Bank) {
+    /* The floor is far wider, so it gets more snow, more thinly spread. */
+    const share = bank.element ? 1 : 3.4;
+    const area = FLURRY * share * (0.6 + flake.depth);
+    const spread = random(9, 17) * (bank.element ? 1 : 2.4);
+    const peak = area / (spread * Math.sqrt(2 * Math.PI));
+    this.forEachNear(bank, flake.x, spread * 3, (i, distance) => {
+      const part = Math.exp(-(distance ** 2) / (2 * spread ** 2));
+      const room = clamp(
+        1.25 - bank.heights[i] / Math.max(bank.limits[i], 1),
+        0,
+        1,
+      );
+      bank.heights[i] += peak * part * room;
+    });
+    bank.unrest = Math.max(bank.unrest, 0.25);
+  }
+
   private forEachNear(
     bank: Bank,
     x: number,
@@ -394,6 +436,7 @@ export class SnowEngine {
      much there was. */
   private dig(bank: Bank, x: number, reach: number, strength: number) {
     let area = 0;
+    bank.unrest = 1;
     this.forEachNear(bank, x, reach, (i, distance) => {
       const taken =
         (bank.heights[i] - RESIDUE) *
@@ -413,6 +456,7 @@ export class SnowEngine {
     let total = 0;
     this.forEachNear(bank, x, spread * 3, (_, d) => (total += share(d)));
     if (total === 0) return;
+    bank.unrest = 1;
     this.forEachNear(bank, x, spread * 3, (i, distance) => {
       const added = (area / STEP) * (share(distance) / total);
       const edge = bank.element ? rounding(EDGE + i * STEP, bank.width) : 1;
@@ -422,56 +466,111 @@ export class SnowEngine {
     });
   }
 
-  /* The pointer pushes snow ahead of it: some is heaped up, some flies off,
-     and most of it rolls into a ball. */
-  private plough(fromX: number, x: number, y: number) {
-    const way = Math.sign(x - fromX);
-    if (way === 0) return;
-    const { vx, vy } = this.pointer;
-
-    for (const bank of this.banks) {
-      if (!bank.isSeen) continue;
+  /* The bank whose snow is under a stroke of the pointer. */
+  private bankUnder(fromX: number, x: number, y: number) {
+    return this.banks.find((bank) => {
       const right = bank.left + bank.width;
-      if (Math.max(fromX, x) < bank.left || Math.min(fromX, x) > right) {
-        continue;
-      }
-      const depth = bank.heights[this.columnAt(bank, x)];
-      const reach = Math.max(depth, bank.heights[this.columnAt(bank, fromX)]);
-      if (y < bank.top - reach - 3 || y > bank.top + 8) continue;
-
-      let area = 0;
-      const steps = Math.ceil(Math.abs(x - fromX) / 7);
-      for (let step = 1; step <= steps; step++) {
-        area += this.dig(bank, fromX + ((x - fromX) * step) / steps, 20, 0.6);
-      }
-      if (area < 2) continue;
-      const heaped = area * 0.25;
-      this.heap(bank, x + way * 30, heaped, 11);
-      area -= heaped;
-      this.puff(x + way * 6, bank.top - depth * 0.6, area / 70, vx * 0.25);
-
-      const push = way * clamp(Math.abs(vx) * 0.6, 40, 400);
-      const ahead = this.balls.find(
-        (ball) =>
-          !ball.base &&
-          !ball.spreading &&
-          Math.abs(ball.y - bank.top) < 60 &&
-          (ball.x - x) * way > -ball.radius &&
-          (ball.x - x) * way < 52,
+      if (!bank.isSeen || Math.max(fromX, x) < bank.left) return false;
+      if (Math.min(fromX, x) > right || y > bank.top + 8) return false;
+      const depth = Math.max(
+        bank.heights[this.columnAt(bank, x)],
+        bank.heights[this.columnAt(bank, fromX)],
       );
-      if (ahead) {
-        this.grow(ahead, area);
-        if (!this.topOf(ahead)) ahead.vx += (push - ahead.vx) * 0.4;
-        ahead.idle = 0;
-        continue;
-      }
-      bank.loose += area;
-      if (radiusOf(bank.loose) < 6) continue;
-      const ball = this.newBall(x + way * 14, bank.top - 8, bank.loose);
-      bank.loose = 0;
-      ball.vx = push * 0.7;
-      ball.vy = Math.min(0, vy * 0.35);
+      return y >= bank.top - depth - 3;
+    });
+  }
+
+  /* A loose ball that the pointer is pushing against. */
+  private ballAhead(x: number, y: number, way: number) {
+    return this.balls.find((ball) => {
+      if (!ball.bank || ball.base || this.topOf(ball)) return false;
+      const ahead = (ball.x - x) * way;
+      return (
+        ahead > -ball.radius * 0.3 &&
+        ahead < ball.radius + 70 &&
+        y > ball.y - ball.radius - 4 &&
+        y < ball.bank.top + 8
+      );
+    });
+  }
+
+  /* The pointer gathers snow into a single ball that rolls ahead of it and
+     grows for as long as the stroke goes on. */
+  private gather(fromX: number, x: number, y: number) {
+    const heading = Math.sign(x - fromX);
+    const current = this.rolling;
+    if (current) {
+      const { ball, bank, way } = current;
+      /* A shaky hand slips back now and then: that doesn't end the stroke. */
+      this.backtrack =
+        heading === -way ? this.backtrack + Math.abs(x - fromX) : 0;
+      const isLow = y > ball.y - ball.radius - 45 && y < bank.top + 14;
+      if (this.backtrack > 14 || !isLow) this.stopRolling();
+      else if (heading !== way) return true;
     }
+    const way = heading;
+    if (way === 0) return false;
+
+    const found = this.rolling ? null : this.ballAhead(x, y, way);
+    const bank =
+      this.rolling?.bank ?? found?.bank ?? this.bankUnder(fromX, x, y);
+    if (!bank) return false;
+
+    let area = 0;
+    const steps = clamp(Math.ceil(Math.abs(x - fromX) / 6), 1, 60);
+    for (let step = 1; step <= steps; step++) {
+      const at = fromX + ((x - fromX) * step) / steps;
+      if (this.spans(bank, at)) area += this.dig(bank, at, 18, 0.55);
+    }
+
+    if (!this.rolling) {
+      if (found) {
+        this.rolling = { ball: found, bank, way };
+      } else if (area < ROLLABLE) {
+        /* Too little to roll: it is only pushed along. */
+        this.heap(bank, x + way * 24, area, 9);
+        return true;
+      } else {
+        const ball = this.newBall(x + way * 8, bank.top - 6, area);
+        ball.bank = bank;
+        this.rolling = { ball, bank, way };
+        area = 0;
+      }
+    }
+    const { ball } = this.rolling!;
+    this.grow(ball, area);
+    ball.idle = 0;
+    this.lastRolled = this.time;
+    const speed = Math.abs(this.pointer.vx);
+    if (Math.random() < speed / 1400) {
+      this.puff(x + way * 5, ball.y + ball.radius * 0.6, 2, way * speed * 0.2);
+    }
+    return true;
+  }
+
+  /* The ball rolls on a little by itself. */
+  private stopRolling() {
+    if (!this.rolling) return;
+    const { ball } = this.rolling;
+    ball.vx = clamp(ball.vx * 0.4, -130, 130);
+    this.rolling = null;
+    this.backtrack = 0;
+  }
+
+  /* Keeps the rolling ball just ahead of the pointer. */
+  private roll(seconds: number) {
+    if (!this.rolling) return;
+    const { ball, bank, way } = this.rolling;
+    if (this.time - this.lastRolled > 0.3 || !this.balls.includes(ball)) {
+      this.stopRolling();
+      return;
+    }
+    const goal = this.pointer.x + way * (ball.radius * 0.8 + 7);
+    /* Only ever pushed, never pulled back. */
+    const missing = Math.max((goal - ball.x) * way, 0);
+    const wanted = way * Math.min(missing * 22, 6000);
+    ball.vx += (wanted - ball.vx) * (1 - Math.exp(-seconds * 26));
+    if (!this.spans(bank, ball.x)) this.stopRolling();
   }
 
   /* A handful: powder rushes in from around the hand and packs together. */
@@ -519,28 +618,39 @@ export class SnowEngine {
   }
 
   private growBanks(seconds: number) {
-    const settle = 1 - Math.exp(-seconds * 0.07);
-    const sink = 1 - Math.exp(-seconds * 0.018);
+    const sink = 1 - Math.exp(-seconds * 0.02);
     const steepest = STEP * REPOSE;
-    for (const { heights, limits, isSeen, isReady } of this.banks) {
-      if (!isSeen || !isReady) continue;
+    for (const bank of this.banks) {
+      const { heights, limits } = bank;
+      if (!bank.isSeen || !bank.isReady) continue;
       for (let i = 0; i < heights.length; i++) {
-        const missing = limits[i] - heights[i];
-        heights[i] += missing * (missing > 0 ? settle : sink);
+        heights[i] -= Math.max(heights[i] - limits[i], 0) * sink;
       }
-      /* Steep sides slump, both ways in turn so that heaps stay even. */
-      for (let pass = 0; pass < 4; pass++) {
+      if (bank.unrest < 0.02) continue;
+
+      const last = heights.length - 1;
+      for (let pass = 0; pass < 6; pass++) {
+        /* Steep sides slump, both ways in turn so that heaps stay even. */
         const isForward = pass % 2 === 0;
-        for (let n = 1; n < heights.length; n++) {
-          const i = isForward ? n : heights.length - n;
+        for (let n = 1; n <= last; n++) {
+          const i = isForward ? n : last + 1 - n;
           const rise = heights[i] - heights[i - 1];
           const excess = Math.abs(rise) - steepest;
           if (excess <= 0) continue;
-          const slide = Math.sign(rise) * excess * 0.14;
+          const slide = Math.sign(rise) * excess * 0.16;
           heights[i] -= slide;
           heights[i - 1] += slide;
         }
+        /* Peaks and creases soften, until the snow has come to rest. */
+        let before = heights[0];
+        for (let i = 1; i < last; i++) {
+          const here = heights[i];
+          const bend = before - 2 * here + heights[i + 1];
+          before = here;
+          heights[i] = here + bend * 0.1 * bank.unrest;
+        }
       }
+      bank.unrest *= Math.exp(-seconds * 1.6);
     }
   }
 
@@ -557,7 +667,7 @@ export class SnowEngine {
       vx: 0,
       vy: 0,
       radius: 3,
-      size: clamp(radiusOf(area), 6, MAX_RADIUS),
+      size: clamp(radiusOf(area), 4, MAX_RADIUS),
       angle: random(0, Math.PI * 2),
       bumps: Array.from({ length: 13 }, () => random(0.97, 1.04)),
       squash: 0,
@@ -566,7 +676,6 @@ export class SnowEngine {
       bank: null,
       isResting: false,
       isFragile: false,
-      spreading: 0,
       dressed: 0,
       idle: 0,
     };
@@ -575,7 +684,9 @@ export class SnowEngine {
   }
 
   private grow(ball: Ball, area: number) {
-    ball.size = Math.min(Math.hypot(ball.size, radiusOf(area)), MAX_RADIUS);
+    const limit = ball.bank?.element ? MAX_RADIUS : MAX_FLOOR_RADIUS;
+    const size = Math.hypot(ball.size, radiusOf(area));
+    ball.size = Math.max(ball.size, Math.min(size, limit));
   }
 
   /* Whatever was stacked on this ball is on its own from now on. */
@@ -670,6 +781,7 @@ export class SnowEngine {
 
   private moveBalls(seconds: number) {
     const { held } = this;
+    this.roll(seconds);
     for (const ball of [...this.balls]) {
       ball.radius += (ball.size - ball.radius) * (1 - Math.exp(-seconds * 11));
       ball.squashSpeed +=
@@ -678,10 +790,6 @@ export class SnowEngine {
 
       if (ball === held) {
         this.carry(ball, seconds);
-        continue;
-      }
-      if (ball.spreading) {
-        this.spread(ball, seconds);
         continue;
       }
       if (ball.base) continue;
@@ -750,24 +858,18 @@ export class SnowEngine {
       const impact = ball.vy;
       ball.bank = bank;
       ball.vy = 0;
-      if (impact > SPREAD_SPEED || (ball.isFragile && impact > 60)) {
-        ball.spreading = SPREAD_SECONDS;
-        const force = clamp(impact / 700, 0.4, 1.3);
-        this.puff(
-          ball.x,
-          surface - 3,
-          ball.radius * force,
-          ball.vx * 0.3,
-          force,
-        );
+      if (impact > BREAK_SPEED || (ball.isFragile && impact > 60)) {
+        this.shatter(ball, bank, impact);
         return;
       }
       /* Eased onto the surface, which may still be rising under it. */
       const y = surface - ball.radius;
       ball.y = impact > 60 ? y : ball.y + (y - ball.y) * 0.25;
-      if (impact > 60) ball.squashSpeed += impact * 0.012;
+      if (impact > 60) this.dent(ball, bank, impact);
       ball.isResting = true;
-      ball.vx *= Math.exp(-seconds * 1.7);
+      if (this.rolling?.ball === ball) return;
+
+      ball.vx *= Math.exp(-seconds * 2.4);
       if (Math.abs(ball.vx) < 4) {
         ball.vx = 0;
       } else {
@@ -778,26 +880,84 @@ export class SnowEngine {
     }
   }
 
-  /* The ball slumps where it fell, handing its snow over to the bank. */
-  private spread(ball: Ball, seconds: number) {
-    const { bank } = ball;
-    if (!bank) {
-      ball.spreading = 0;
-      return;
+  /* A soft landing: the ball sinks in a bit and pushes up a low rim. */
+  private dent(ball: Ball, bank: Bank, impact: number) {
+    const force = clamp(impact / BREAK_SPEED, 0, 1);
+    const { x, radius } = ball;
+    ball.squashSpeed += impact * 0.012;
+    const area = this.dig(bank, x, radius * 1.1, force * 0.45);
+    for (const side of [-1, 1]) {
+      this.heap(bank, x + side * radius * 1.35, area / 2, radius * 0.4);
     }
-    const share = Math.min(seconds / ball.spreading, 1);
-    const area = areaOf(ball.size) * share;
-    ball.vx *= Math.exp(-seconds * 9);
-    ball.x += ball.vx * seconds;
-    this.heap(bank, ball.x, area, 13 + Math.abs(ball.vx) * 0.03);
-    ball.size *= Math.sqrt(1 - share);
-    ball.radius = Math.min(ball.radius, ball.size);
-    ball.squash = Math.min(ball.squash + seconds * 1.6, 0.5);
-    ball.squashSpeed = 0;
-    const depth = bank.heights[this.columnAt(bank, ball.x)];
-    ball.y = bank.top - depth * 0.7 - ball.radius;
-    ball.spreading -= seconds;
-    if (ball.spreading <= 0 || ball.size < MIN_RADIUS) this.remove(ball);
+    this.puff(x, bank.top - 4, force * 8, ball.vx * 0.3, force * 0.6);
+  }
+
+  /* A hard landing: the ball cracks into lumps of all sizes, which tumble
+     away from each other, while the rest slumps into a low, uneven mound. */
+  private shatter(ball: Ball, bank: Bank, impact: number) {
+    const { x, y, vx, size } = ball;
+    const force = clamp(impact / 750, 0.35, 1.25);
+    let left = areaOf(size);
+    this.remove(ball);
+
+    const crater = this.dig(bank, x, size * 1.2, force * 0.3);
+    left += crater;
+
+    const count = Math.round(clamp(size * 0.75, 6, 22));
+    const total = left;
+    for (let i = 0; i < count && left > total * 0.3; i++) {
+      if (this.lumps.length >= MAX_LUMPS) break;
+      /* Many small lumps and a few big ones. */
+      const lump = size * (0.13 + Math.random() ** 2.4 * 0.36);
+      const side = random(-1, 1);
+      left -= areaOf(lump);
+      this.lumps.push({
+        x: x + side * size * 0.7,
+        y: y + random(-0.5, 0.6) * size,
+        vx: vx * 0.45 + side * random(50, 210) * force,
+        vy: -random(10, 190) * force * (1.2 - Math.abs(side) * 0.6),
+        size: lump,
+        angle: random(0, Math.PI * 2),
+        corners: Array.from({ length: 7 }, () => random(0.72, 1.12)),
+      });
+    }
+    /* Three uneven helpings, so that no two mounds look alike. */
+    for (const share of [0.5, 0.28, 0.22]) {
+      const away = random(-0.9, 0.9) * size + vx * 0.04;
+      this.heap(bank, x + away, left * share, size * random(0.7, 1.2));
+    }
+    this.puff(x, y + size * 0.5, size * force * 0.9, vx * 0.35, force);
+  }
+
+  private moveLumps(seconds: number) {
+    this.lumps = this.lumps.filter((lump) => {
+      lump.vy += GRAVITY * seconds;
+      lump.x += lump.vx * seconds;
+      lump.y += lump.vy * seconds;
+      lump.angle += (lump.vx / Math.max(lump.size, 3)) * seconds * 0.8;
+      if (lump.vy < 0) return true;
+
+      const bank = this.banks.find((each) => {
+        if (!this.spans(each, lump.x)) return false;
+        const depth = each.heights[this.columnAt(each, lump.x)];
+        const bottom = lump.y + lump.size * 0.6;
+        return bottom >= each.top - depth && lump.y < each.top + 16;
+      });
+      if (!bank) return lump.y < this.floor.top + 60;
+
+      const depth = bank.heights[this.columnAt(bank, lump.x)];
+      lump.y = bank.top - depth - lump.size * 0.55;
+      lump.vy = lump.vy > 150 ? lump.vy * -0.22 : 0;
+      lump.vx *= Math.exp(-seconds * 6);
+      if (Math.abs(lump.vx) > 12 || lump.vy < 0) return true;
+
+      /* At rest, it slowly becomes part of the snow around it. */
+      const size = lump.size - seconds * (1.2 + lump.size * 0.35);
+      const lost = areaOf(lump.size) - areaOf(Math.max(size, 0));
+      this.heap(bank, lump.x, lost, lump.size + 5);
+      lump.size = size;
+      return size > 0.8;
+    });
   }
 
   private collide() {
@@ -805,7 +965,6 @@ export class SnowEngine {
       for (const lower of this.balls) {
         if (upper === lower || upper.y > lower.y) continue;
         if (upper === this.held || lower === this.held) continue;
-        if (upper.spreading || lower.spreading) continue;
         if (upper.base === lower || lower.base === upper) continue;
         const dx = upper.x - lower.x;
         const dy = upper.y - lower.y;
@@ -841,7 +1000,8 @@ export class SnowEngine {
         if (!lower.base) lower.x -= nx * overlap * 0.5;
         const closing = (upper.vx - lower.vx) * nx + (upper.vy - lower.vy) * ny;
         if (closing >= 0) continue;
-        if (speed > 480) {
+        const isStacked = upper.base ?? lower.base ?? this.topOf(lower);
+        if (speed > (isStacked ? 480 : 700)) {
           /* A snowball fight: whatever is hit hard comes apart. */
           const vx = upper.vx + lower.vx;
           this.demolish([...this.stackOf(lower), ...this.stackOf(upper)], vx);
@@ -888,6 +1048,7 @@ export class SnowEngine {
       this.unspent -= TICK;
       this.moveBalls(TICK);
     }
+    this.moveLumps(seconds);
     this.moveCrumbs(seconds);
   }
 
@@ -929,7 +1090,7 @@ export class SnowEngine {
       const { depth, phase } = flake;
       const sway = Math.sin(this.time * (0.5 + depth) + phase) * 11;
       flake.vx += ((wind + sway) * (0.5 + depth * 0.7) - flake.vx) * ease;
-      flake.vy += (20 + depth * 30 - flake.vy) * ease;
+      flake.vy += (fallSpeed(depth) - flake.vy) * ease;
 
       const dx = flake.x - pointer.x;
       const dy = flake.y - (pointer.y - this.scroll);
@@ -941,14 +1102,32 @@ export class SnowEngine {
       flake.x += flake.vx * seconds;
       /* Nearer flakes follow the page more when it scrolls. */
       flake.y += flake.vy * seconds - scrolled * (0.15 + depth * 0.35);
+      const bank = this.bankBelow(flake);
+      if (bank) {
+        this.lieDown(flake, bank);
+        this.flakes[i] = this.newFlake();
+        return;
+      }
 
       if (flake.x < -35) flake.x = width + 30;
       else if (flake.x > width + 35) flake.x = -30;
-      if (flake.y > height - 6) this.flakes[i] = this.newFlake();
+      if (flake.y > height + 20) this.flakes[i] = this.newFlake();
       else if (flake.y < -height) flake.y = random(-30, height);
     });
     pointer.vx *= 0.92;
     pointer.vy *= 0.92;
+  }
+
+  /* The bank a flake has just come down on, if any. */
+  private bankBelow({ x, y, depth }: Flake) {
+    return this.banks.find((bank) => {
+      if (!bank.isReady || !this.spans(bank, x)) return false;
+      /* The furthest flakes fall behind the page, down to the floor. */
+      if (bank.element && depth < 0.12) return false;
+      const height = bank.heights[this.columnAt(bank, x)];
+      const below = y + this.scroll - (bank.top - height);
+      return below >= 0 && (!bank.element || below < height + 6);
+    });
   }
 
   private moveCrumbs(seconds: number) {
@@ -1023,6 +1202,7 @@ export class SnowEngine {
         drawBank(ground, bank, texture, theme);
       }
     }
+    for (const lump of this.lumps) drawLump(ground, lump, texture, theme);
     ground.fillStyle = texture;
     for (const { x, y, size, life } of this.crumbs) {
       ground.globalAlpha = Math.min(1, life * 2.5);
