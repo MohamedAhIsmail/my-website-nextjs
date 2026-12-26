@@ -334,7 +334,8 @@ body {
 .hex .tech-ic {
   width: clamp(26px, calc(var(--hex-w) * 0.36), 38px);
   height: clamp(26px, calc(var(--hex-w) * 0.36), 38px);
-  color: var(--tech-color, var(--foreground));
+  /* Pale brands, such as yellow, are darkened just enough to show on white. */
+  color: oklch(from var(--tech-color, var(--foreground)) min(l, 0.86) c h);
   transition:
     transform 0.22s ease,
     color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
