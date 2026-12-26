@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { ProjectPage } from "@/features/projects/components/ProjectPage";
 import {
   hasStory,
   toProjectStory,
 } from "@/features/projects/services/projects.service";
 import { getSnapshot } from "@/lib/api/snapshot";
+import { toProjectGraph } from "@/lib/schema";
 import { toSite } from "@/lib/site";
 
 interface PageProps {
@@ -27,7 +29,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const project = await findProject(params);
-  if (!project) return {};
+  if (!project) notFound();
 
   const site = toSite(await getSnapshot());
   const title = project.title;
@@ -60,5 +62,10 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps) {
   const project = await findProject(params);
   if (!project) notFound();
-  return <ProjectPage project={toProjectStory(project)} />;
+  return (
+    <>
+      <JsonLd graph={toProjectGraph(await getSnapshot(), project)} />
+      <ProjectPage project={toProjectStory(project)} />
+    </>
+  );
 }

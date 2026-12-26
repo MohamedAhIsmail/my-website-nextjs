@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { Preloader } from "@/components/Preloader";
 import { Dock } from "@/components/Dock";
 import { Hero } from "@/features/hero/components/Hero";
@@ -12,6 +14,8 @@ import { Testimonials } from "@/features/testimonials/components/Testimonials";
 import { Contact } from "@/features/contact/components/Contact";
 import { ScrollTop } from "@/components/ScrollTop";
 import { apiUrl, getSnapshot } from "@/lib/api/snapshot";
+import { toHomeGraph } from "@/lib/schema";
+import { toSite } from "@/lib/site";
 import {
   toProfile,
   toSocials,
@@ -25,6 +29,11 @@ import { toTestimonials } from "@/features/testimonials/services/testimonials.se
 import { toExperience } from "@/features/experience/services/experience.service";
 import { toEducation } from "@/features/education/services/education.service";
 import { toCertifications } from "@/features/certifications/services/certifications.service";
+
+/* Set here and not in the layout, where every other page would inherit it. */
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: { canonical: toSite(await getSnapshot()).url } };
+}
 
 export default async function Home() {
   const snapshot = await getSnapshot();
@@ -48,6 +57,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd graph={toHomeGraph(snapshot)} />
       <div className="bg-dots" aria-hidden="true" />
       <Preloader name={profile.name} role={profile.role} />
       <main>

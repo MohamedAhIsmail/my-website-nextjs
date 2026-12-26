@@ -4,7 +4,6 @@ import "../styles/globals.css";
 import { cn } from "@/lib/utils";
 import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
-import { JsonLd } from "@/components/JsonLd";
 import { Analytics } from "@/components/Analytics";
 import { Maintenance } from "@/components/Maintenance";
 import { getSnapshot } from "@/lib/api/snapshot";
@@ -57,20 +56,14 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [site.ogImage],
     },
 
+    /* Pages are indexed unless told otherwise; this only lifts preview limits. */
     robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
 
-    icons: site.favicon,
-    alternates: { canonical: site.url },
+    icons: { icon: site.favicon, apple: site.favicon },
     verification: {
       google: site.googleVerification,
       other: site.bingVerification
@@ -92,7 +85,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const snapshot = await getSnapshot();
-  const { profile } = snapshot;
   const site = toSite(snapshot);
 
   return (
@@ -103,20 +95,9 @@ export default async function RootLayout({
       className={cn(rubik.variable, playfairDisplay.variable)}
     >
       <body suppressHydrationWarning>
-        <JsonLd
-          url={site.url}
-          name={profile.fullName}
-          role={profile.headline ?? ""}
-          description={site.description}
-          location={profile.location ?? ""}
-          email={profile.email ?? ""}
-          links={profile.socials.map(({ url }) => url)}
-          skills={snapshot.techStack.map((tech) => tech.name)}
-          image={site.ogImage}
-        />
         <AppProviders>
           {site.isInMaintenance ? (
-            <Maintenance email={profile.email ?? ""} />
+            <Maintenance email={snapshot.profile.email ?? ""} />
           ) : (
             children
           )}
