@@ -22,6 +22,8 @@ export interface ApiProfile {
   isAvailable?: boolean;
   availabilityStatus?: Blank<string>;
   stats: { label: string; value: string }[];
+  /** Missing when the backend is older than this field. */
+  languages?: Blank<{ name: string; proficiency?: Blank<string> }[]>;
   socials: { platform?: Blank<string>; url: string; icon?: Blank<string> }[];
 }
 
@@ -72,6 +74,8 @@ export interface ApiExperience {
   role: string;
   employmentType?: Blank<string>;
   location?: Blank<string>;
+  /** "On-site", "Hybrid" or "Remote". Older records only have `isRemote`. */
+  workMode?: Blank<string>;
   isRemote: boolean;
   startDate: string;
   endDate?: Blank<string>;
@@ -87,6 +91,7 @@ export interface ApiEducation {
   id: string;
   institution: string;
   degree: string;
+  fieldOfStudy?: Blank<string>;
   startDate: string;
   endDate?: Blank<string>;
   isCurrent: boolean;
@@ -96,12 +101,20 @@ export interface ApiEducation {
   institutionUrl?: Blank<string>;
 }
 
+export interface ApiSkill {
+  id: string;
+  name: string;
+  category: string;
+}
+
 export interface ApiCertification {
   id: string;
   name: string;
   issuer: string;
   description?: Blank<string>;
   issueDate?: Blank<string>;
+  /** Blank when it never expires. */
+  expiryDate?: Blank<string>;
   credentialUrl?: Blank<string>;
   logoUrl?: Blank<string>;
 }
@@ -129,6 +142,7 @@ export interface Snapshot {
   projects: ApiProject[];
   experience: ApiExperience[];
   education: ApiEducation[];
+  skills?: ApiSkill[];
   techStack: ApiTechnology[];
   certifications: ApiCertification[];
   services: ApiService[];

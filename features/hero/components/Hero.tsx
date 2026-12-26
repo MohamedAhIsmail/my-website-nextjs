@@ -129,6 +129,14 @@ export function Hero({ profile, socials, facts, showWork }: HeroProps) {
               <div className="font-semibold text-sm mt-1.5 flex items-center justify-center gap-2 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-primary">
                 <Icon name={f.icon} /> {f.value}
               </div>
+              {f.notes?.map((note) => (
+                <div
+                  key={note}
+                  className="hidden sm:block text-muted-foreground text-caption mt-1"
+                >
+                  {note}
+                </div>
+              ))}
             </motion.div>
           ))}
         </motion.div>
