@@ -6,13 +6,17 @@ export const EDGE = 2;
 
 export const LIGHT: SnowTheme = {
   flake: "#8ea3bb",
-  snow: [205, 217, 231],
-  shadow: "rgb(60 80 110 / 0.28)",
+  snow: [212, 223, 236],
+  outline: "rgb(60 80 110 / 0.28)",
+  shade: "rgb(70 100 145 / 0.3)",
+  light: "rgb(255 255 255 / 0.65)",
 };
 export const DARK: SnowTheme = {
   flake: "#d6d6d4",
   snow: [232, 232, 229],
-  shadow: "rgb(0 0 0 / 0.35)",
+  outline: "rgb(0 0 0 / 0.3)",
+  shade: "rgb(58 76 108 / 0.36)",
+  light: "rgb(255 255 255 / 0.4)",
 };
 
 const TILE = 160;
@@ -58,27 +62,32 @@ export function cornerDrop({ corner, width }: Bank, x: number) {
 }
 
 function traceBank(context: CanvasRenderingContext2D, bank: Bank) {
-  const { heights } = bank;
+  const { heights, width } = bank;
   const last = heights.length - 1;
-  const xOf = (i: number) =>
-    i === last ? bank.width - EDGE : EDGE + i * STEP;
+  const isFloor = bank.element === null;
+  const xOf = (i: number) => (i === last ? width - EDGE : EDGE + i * STEP);
   const sideDrop = cornerDrop(bank, EDGE);
   const topOf = (i: number) =>
-    sideDrop * (1 - rounding(xOf(i), bank.width)) - heights[i];
+    sideDrop * (1 - rounding(xOf(i), width)) - heights[i];
   /* The underside sags a little over the edge, more where snow is deep. */
   const undersideOf = (i: number) =>
     cornerDrop(bank, xOf(i)) +
     Math.min(heights[i] * 0.24, 4.5) * (0.8 + Math.sin(i * 0.27) * 0.3);
 
   context.beginPath();
-  context.moveTo(xOf(0), topOf(0));
+  context.moveTo(isFloor ? 0 : xOf(0), topOf(0));
   for (let i = 1; i <= last; i++) {
     const middleX = (xOf(i - 1) + xOf(i)) / 2;
     const middleY = (topOf(i - 1) + topOf(i)) / 2;
     context.quadraticCurveTo(xOf(i - 1), topOf(i - 1), middleX, middleY);
   }
-  context.lineTo(xOf(last), topOf(last));
-  for (let i = last; i >= 0; i--) context.lineTo(xOf(i), undersideOf(i));
+  context.lineTo(isFloor ? width : xOf(last), topOf(last));
+  if (isFloor) {
+    context.lineTo(width, 4);
+    context.lineTo(0, 4);
+  } else {
+    for (let i = last; i >= 0; i--) context.lineTo(xOf(i), undersideOf(i));
+  }
   context.closePath();
 }
 
@@ -88,16 +97,21 @@ export function drawBank(
   texture: CanvasPattern,
   theme: SnowTheme,
 ) {
+  const deepest = bank.heights.reduce((a, b) => Math.max(a, b), 1);
   context.save();
   context.translate(bank.left, bank.top);
   traceBank(context, bank);
-  context.save();
-  context.translate(0, 1.5);
-  context.fillStyle = theme.shadow;
-  context.fill();
-  context.restore();
-  traceBank(context, bank);
+  context.strokeStyle = theme.outline;
+  context.lineWidth = 1.5;
+  context.stroke();
   context.fillStyle = texture;
+  context.fill();
+  /* Lit from above, so that heaps and hollows read as depth. */
+  const shading = context.createLinearGradient(0, -deepest, 0, 6);
+  shading.addColorStop(0, theme.light);
+  shading.addColorStop(0.45, "rgb(255 255 255 / 0)");
+  shading.addColorStop(1, theme.shade);
+  context.fillStyle = shading;
   context.fill();
   context.restore();
 }
@@ -108,7 +122,7 @@ export function drawBall(
   texture: CanvasPattern,
   theme: SnowTheme,
 ) {
-  const { bumps, radius } = ball;
+  const { bumps, radius, squash } = ball;
   const count = bumps.length;
   const point = (i: number) => {
     const angle = (i / count) * FULL_TURN;
@@ -117,7 +131,12 @@ export function drawBall(
   };
 
   context.save();
-  context.translate(ball.x, ball.y);
+  /* Flattened against whatever it lies on, not around its middle. */
+  context.translate(ball.x, ball.y + radius);
+  context.scale(1 + squash * 0.7, 1 - squash);
+  context.translate(0, -radius);
+
+  context.save();
   context.rotate(ball.angle);
   context.beginPath();
   for (let i = 0; i <= count; i++) {
@@ -130,31 +149,97 @@ export function drawBall(
   context.closePath();
   context.fillStyle = texture;
   context.fill();
-  context.strokeStyle = theme.shadow;
+  context.strokeStyle = theme.outline;
   context.lineWidth = 0.75;
   context.stroke();
   context.restore();
+
+  /* The light stays above while the ball rolls. */
+  const shading = context.createRadialGradient(
+    -radius * 0.35,
+    -radius * 0.4,
+    radius * 0.1,
+    -radius * 0.1,
+    -radius * 0.1,
+    radius * 1.15,
+  );
+  shading.addColorStop(0, theme.light);
+  shading.addColorStop(0.5, "rgb(255 255 255 / 0)");
+  shading.addColorStop(1, theme.shade);
+  context.fillStyle = shading;
+  context.beginPath();
+  context.arc(0, 0, radius * 0.98, 0, FULL_TURN);
+  context.fill();
+  context.restore();
 }
 
-/* Two eyes and a carrot, for the head of a finished snowman. */
-export function drawFace(context: CanvasRenderingContext2D, head: Ball) {
-  const { x, y, radius } = head;
-  context.fillStyle = "#2b2a28";
+/* Twigs for arms, drawn behind the ball that carries them. */
+export function drawArms(
+  context: CanvasRenderingContext2D,
+  body: Ball,
+  dressed: number,
+) {
+  const { radius } = body;
+  context.save();
+  context.translate(body.x, body.y - radius * 0.25);
+  context.strokeStyle = "#7a5a41";
+  context.lineCap = "round";
+  context.lineWidth = Math.max(radius * 0.1, 1.4);
   for (const side of [-1, 1]) {
+    const reach = side * radius * (0.7 + dressed * 1.05);
+    const lift = -radius * 0.75 * dressed;
     context.beginPath();
-    context.arc(
-      x + side * radius * 0.34,
-      y - radius * 0.2,
-      Math.max(radius * 0.11, 1.1),
-      0,
-      FULL_TURN,
-    );
-    context.fill();
+    context.moveTo(side * radius * 0.6, 0);
+    context.lineTo(reach, lift);
+    context.moveTo(reach * 0.78, lift * 0.72);
+    context.lineTo(reach * 0.86, lift * 1.2);
+    context.stroke();
   }
-  context.fillStyle = "#d9773f";
+  context.restore();
+}
+
+/* A face for the top ball, with a scarf below it and buttons on the body. */
+export function drawFace(
+  context: CanvasRenderingContext2D,
+  head: Ball,
+  body: Ball,
+  dressed: number,
+) {
+  const { radius } = head;
+  const dot = (x: number, y: number, size: number) => {
+    context.beginPath();
+    context.arc(x, y, size * dressed, 0, FULL_TURN);
+    context.fill();
+  };
+
+  context.save();
+  context.translate(head.x, head.y);
+  context.fillStyle = "#2b2a28";
+  dot(-radius * 0.36, -radius * 0.22, Math.max(radius * 0.11, 1.2));
+  dot(radius * 0.36, -radius * 0.22, Math.max(radius * 0.11, 1.2));
+  for (let i = -2; i <= 2; i++) {
+    dot(i * radius * 0.17, radius * (0.5 - i * i * 0.04), radius * 0.055);
+  }
+  context.fillStyle = "#dd7a3c";
   context.beginPath();
-  context.moveTo(x - radius * 0.08, y);
-  context.lineTo(x + radius * 0.75, y + radius * 0.2);
-  context.lineTo(x - radius * 0.04, y + radius * 0.28);
+  context.moveTo(-radius * 0.08, -radius * 0.04);
+  context.lineTo(radius * 0.85 * dressed, radius * 0.18);
+  context.lineTo(-radius * 0.04, radius * 0.24);
   context.fill();
+
+  context.strokeStyle = "#b4493c";
+  context.lineCap = "round";
+  context.lineWidth = radius * 0.3;
+  context.globalAlpha = dressed;
+  context.beginPath();
+  context.moveTo(-radius * 0.66, radius * 0.76);
+  context.quadraticCurveTo(0, radius * 1.12, radius * 0.66, radius * 0.76);
+  context.moveTo(radius * 0.42, radius * 0.95);
+  context.lineTo(radius * 0.52, radius * 1.5);
+  context.stroke();
+  context.restore();
+
+  context.fillStyle = "#2b2a28";
+  dot(body.x, body.y + body.radius * 0.08, body.radius * 0.09);
+  dot(body.x, body.y + body.radius * 0.42, body.radius * 0.09);
 }

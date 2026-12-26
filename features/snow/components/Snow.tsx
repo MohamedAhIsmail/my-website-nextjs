@@ -43,6 +43,7 @@ function startsOn() {
 export function Snow() {
   const sky = useRef<HTMLCanvasElement>(null);
   const ground = useRef<HTMLCanvasElement>(null);
+  const floor = useRef<HTMLCanvasElement>(null);
   const [isReady, setIsReady] = useState(false);
   const [isOn, setIsOn] = useState(false);
 
@@ -61,8 +62,16 @@ export function Snow() {
     let stop = () => {};
     import("../services/snow.engine")
       .then(({ SnowEngine }) => {
-        if (isStopped || !sky.current || !ground.current) return;
-        const engine = new SnowEngine(sky.current, ground.current, LEDGES);
+        if (isStopped) return;
+        const layers = [sky.current, ground.current, floor.current] as const;
+        const [skyLayer, groundLayer, floorLayer] = layers;
+        if (!skyLayer || !groundLayer || !floorLayer) return;
+        const engine = new SnowEngine(
+          skyLayer,
+          groundLayer,
+          floorLayer,
+          LEDGES,
+        );
         stop = () => engine.destroy();
       })
       /* Decoration only: the page is complete without it. */
@@ -98,6 +107,11 @@ export function Snow() {
             ref={ground}
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-0 z-30"
+          />
+          <canvas
+            ref={floor}
+            aria-hidden="true"
+            className="pointer-events-none fixed bottom-0 left-0 z-30"
           />
         </>
       )}
