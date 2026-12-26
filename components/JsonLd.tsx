@@ -6,6 +6,8 @@ interface JsonLdProps {
   location: string;
   email: string;
   links: string[];
+  /** Technologies, for the "knows about" list. */
+  skills: string[];
   image: string;
 }
 
@@ -17,6 +19,7 @@ export function JsonLd({
   location,
   email,
   links,
+  skills,
   image,
 }: JsonLdProps) {
   const person = {
@@ -34,16 +37,7 @@ export function JsonLd({
       addressLocality: location.split(",")[0]?.trim(),
       addressCountry: "EG",
     },
-    knowsAbout: [
-      "React",
-      "Next.js",
-      "Node.js",
-      "NestJS",
-      "TypeScript",
-      "PostgreSQL",
-      "MongoDB",
-      "Full Stack Development",
-    ],
+    knowsAbout: skills,
   };
 
   const website = {

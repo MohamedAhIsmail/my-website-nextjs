@@ -13,6 +13,13 @@ export function formatPeriod({ startDate, endDate, isCurrent }: Period) {
   return start === end ? start : `${start} — ${end}`;
 }
 
+/** Splits plain text into paragraphs at its blank lines. */
+export const toParagraphs = (text: string | null | undefined): string[] =>
+  (text ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
 /** The free-text description, when there is one, ahead of the bullet list. */
 export function toBullets(
   description: string | null | undefined,

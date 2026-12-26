@@ -1,21 +1,19 @@
 import type { IconType } from "react-icons";
 import { FaAws, FaCodepen, FaCss3Alt, FaLinkedin } from "react-icons/fa6";
-import * as Lucide from "react-icons/lu";
 import * as Brands from "react-icons/si";
+import { GENERIC_ICONS } from "./generic-icons";
 import { ICON_NAMES, Icon, BrandIcon, type IconName } from "./icons";
 
 const normalise = (name: string) => name.replace(/-/g, "").toLowerCase();
 
 const BY_NAME: Record<string, IconType | undefined> = {};
-/* Lucide goes last so "mail" or "rss" stays a plain icon, not a brand. */
-for (const [prefix, set] of [
-  ["Si", Brands],
-  ["Lu", Lucide],
-] as const) {
-  for (const [key, icon] of Object.entries(set)) {
-    BY_NAME[normalise(key)] = icon;
-    BY_NAME[normalise(key.slice(prefix.length))] = icon;
-  }
+for (const [key, icon] of Object.entries(Brands)) {
+  BY_NAME[normalise(key)] = icon;
+  BY_NAME[normalise(key.slice("Si".length))] = icon;
+}
+/* These go last so "mail" stays a plain icon, not a brand. */
+for (const [name, icon] of Object.entries(GENERIC_ICONS)) {
+  BY_NAME[normalise(name)] = icon;
 }
 
 /* Names the dashboard stores that differ from the react-icons export. */

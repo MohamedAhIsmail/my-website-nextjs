@@ -21,9 +21,11 @@ const snapshotSchema = yup.object({
   techStack: list,
   certifications: list,
   services: list,
+  testimonials: list,
 });
 
-function apiUrl(): string {
+/** The backend's address, without a trailing slash. */
+export function apiUrl(): string {
   const url = process.env.API_URL || (isDev ? DEV_API_URL : "");
   if (!url) {
     throw new Error("API_URL is not set. Point it at the backend's address.");

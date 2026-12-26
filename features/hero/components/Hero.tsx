@@ -64,6 +64,16 @@ export function Hero({ profile, socials, facts, showWork }: HeroProps) {
           {profile.role}
         </motion.p>
 
+        {profile.availability && (
+          <motion.p
+            className="inline-flex items-center gap-2 mt-4 mb-0 text-sm font-medium px-3 py-1 rounded-full bg-primary-soft border border-primary-line text-foreground"
+            {...heroItem(0.22)}
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            {profile.availability}
+          </motion.p>
+        )}
+
         <motion.div
           className="flex gap-2.5 mt-5 justify-center"
           {...heroItem(0.26)}
@@ -141,8 +151,19 @@ export function Hero({ profile, socials, facts, showWork }: HeroProps) {
             whileHover={{ y: -2, transition: hoverTransition }}
             className="inline-flex items-center justify-center gap-2 font-medium text-body px-4.5 py-2.5 rounded-[10px] no-underline whitespace-nowrap min-w-44 bg-card text-foreground border border-border transition-[background-color,border-color,color] duration-200 ease-out hover:bg-accent hover:border-muted-foreground [&_svg]:w-4 [&_svg]:h-4"
           >
-            <Icon name="calendar" /> Schedule a call
+            <Icon name="mail" /> Get in touch
           </motion.a>
+          {profile.resume && (
+            <motion.a
+              href={profile.resume}
+              target="_blank"
+              rel="noreferrer"
+              whileHover={{ y: -2, transition: hoverTransition }}
+              className="inline-flex items-center justify-center gap-2 font-medium text-body px-4.5 py-2.5 rounded-[10px] no-underline whitespace-nowrap min-w-44 bg-card text-foreground border border-border transition-[background-color,border-color,color] duration-200 ease-out hover:bg-accent hover:border-muted-foreground [&_svg]:w-4 [&_svg]:h-4"
+            >
+              <Icon name="download" /> Download CV
+            </motion.a>
+          )}
         </motion.div>
       </div>
     </header>

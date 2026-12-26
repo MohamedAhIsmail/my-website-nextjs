@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 import { SectionHeading } from "@/components/SectionHeading";
+import { MaybeLink } from "@/components/MaybeLink";
+import { RecordLogo } from "@/components/RecordLogo";
 import { fadeUp, viewport } from "@/lib/motion";
 import type { EducationItem } from "../types/education.types";
 
@@ -26,11 +28,14 @@ export function Education({ education }: { education: EducationItem[] }) {
             viewport={viewport}
           >
             <span className="tl-dot" />
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {e.logo && <RecordLogo src={e.logo} />}
               <h3 className="text-h3 font-[650] tracking-[-0.01em] m-0">
                 {e.degree}
               </h3>
-              <span className="text-primary font-[550]">· {e.school}</span>
+              <span className="text-primary font-[550]">
+                · <MaybeLink href={e.url}>{e.school}</MaybeLink>
+              </span>
               <span className="font-mono text-sm text-muted-foreground ml-auto bg-accent px-2.5 py-0.75 rounded-full">
                 {e.date}
               </span>

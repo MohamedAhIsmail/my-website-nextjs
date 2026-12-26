@@ -7,9 +7,10 @@ import { Projects } from "@/features/projects/components/Projects";
 import { Experience } from "@/features/experience/components/Experience";
 import { Education } from "@/features/education/components/Education";
 import { Certifications } from "@/features/certifications/components/Certifications";
+import { Testimonials } from "@/features/testimonials/components/Testimonials";
 import { Contact } from "@/features/contact/components/Contact";
 import { ScrollTop } from "@/components/ScrollTop";
-import { getSnapshot } from "@/lib/api/snapshot";
+import { apiUrl, getSnapshot } from "@/lib/api/snapshot";
 import {
   toProfile,
   toSocials,
@@ -17,7 +18,8 @@ import {
 import { toFacts } from "@/features/hero/services/hero.service";
 import { toServices } from "@/features/services/services/services.service";
 import { toTech } from "@/features/tech-stack/services/tech.service";
-import { toProjects } from "@/features/projects/services/projects.service";
+import { toProject } from "@/features/projects/services/projects.service";
+import { toTestimonials } from "@/features/testimonials/services/testimonials.service";
 import { toExperience } from "@/features/experience/services/experience.service";
 import { toEducation } from "@/features/education/services/education.service";
 import { toCertifications } from "@/features/certifications/services/certifications.service";
@@ -32,6 +34,7 @@ export default async function Home() {
     { id: "services", count: snapshot.services.length },
     { id: "stack", count: snapshot.techStack.length },
     { id: "projects", count: snapshot.projects.length },
+    { id: "testimonials", count: snapshot.testimonials.length },
     { id: "experience", count: snapshot.experience.length },
     { id: "education", count: snapshot.education.length },
     { id: "certifications", count: snapshot.certifications.length },
@@ -55,7 +58,10 @@ export default async function Home() {
         )}
         {has("stack") && <Hive tech={toTech(snapshot.techStack)} />}
         {has("projects") && (
-          <Projects projects={toProjects(snapshot.projects)} />
+          <Projects projects={snapshot.projects.map(toProject)} />
+        )}
+        {has("testimonials") && (
+          <Testimonials testimonials={toTestimonials(snapshot.testimonials)} />
         )}
         {has("experience") && (
           <Experience experience={toExperience(snapshot.experience)} />
@@ -68,7 +74,12 @@ export default async function Home() {
             certifications={toCertifications(snapshot.certifications)}
           />
         )}
-        <Contact email={profile.email} socials={socials} />
+        <Contact
+          email={profile.email}
+          phone={profile.phone}
+          socials={socials}
+          apiUrl={apiUrl()}
+        />
       </main>
       <Dock hidden={empty} />
       <ScrollTop />

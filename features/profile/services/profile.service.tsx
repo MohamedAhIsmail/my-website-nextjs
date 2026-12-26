@@ -1,4 +1,5 @@
 import { RecordIcon } from "@/components/RecordIcon";
+import { toParagraphs } from "@/lib/format";
 import type { ApiProfile } from "@/lib/api/types";
 import type { Profile, SocialItem } from "../types/profile.types";
 
@@ -10,11 +11,13 @@ export const toProfile = (record: ApiProfile): Profile => ({
   role: record.headline ?? "",
   location: record.location ?? "",
   email: record.email ?? "",
+  phone: record.phone ?? "",
   avatar: record.avatarUrl || DEFAULT_AVATAR,
-  about: (record.bio ?? "")
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean),
+  resume: record.resumeUrl || undefined,
+  availability: record.isAvailable
+    ? record.availabilityStatus || "Available for work"
+    : undefined,
+  about: toParagraphs(record.bio),
 });
 
 /** The saved links, plus the profile's email address when it has one. */

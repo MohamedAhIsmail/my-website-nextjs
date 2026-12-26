@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Rubik, Playfair_Display } from "next/font/google";
 import "../styles/globals.css";
 import { cn } from "@/lib/utils";
 import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
+import { Analytics } from "@/components/Analytics";
+import { Maintenance } from "@/components/Maintenance";
 import { getSnapshot } from "@/lib/api/snapshot";
 import { toSite } from "@/lib/site";
 
@@ -44,13 +46,11 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: site.name,
       title: site.title,
       description: site.description,
-      images: [
-        { url: site.ogImage, width: 1200, height: 630, alt: site.title },
-      ],
+      images: [{ url: site.ogImage, alt: site.title }],
     },
 
     twitter: {
-      card: "summary_large_image",
+      card: site.twitterCard,
       title: site.title,
       description: site.description,
       creator: site.twitterHandle,
@@ -69,10 +69,21 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
 
+    icons: site.favicon,
     alternates: { canonical: site.url },
-    verification: { google: site.googleVerification },
+    verification: {
+      google: site.googleVerification,
+      other: site.bingVerification
+        ? { "msvalidate.01": site.bingVerification }
+        : undefined,
+    },
     category: "technology",
   };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const { themeColor } = toSite(await getSnapshot());
+  return { themeColor };
 }
 
 export default async function RootLayout({
@@ -100,12 +111,18 @@ export default async function RootLayout({
           location={profile.location ?? ""}
           email={profile.email ?? ""}
           links={profile.socials.map(({ url }) => url)}
+          skills={snapshot.techStack.map((tech) => tech.name)}
           image={site.ogImage}
         />
         <AppProviders>
-          {children}
-          <Footer />
+          {site.isInMaintenance ? (
+            <Maintenance email={profile.email ?? ""} />
+          ) : (
+            children
+          )}
+          <Footer text={site.footerText} />
         </AppProviders>
+        <Analytics {...site.analytics} />
       </body>
     </html>
   );

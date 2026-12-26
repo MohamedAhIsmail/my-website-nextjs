@@ -1,36 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { SectionHeading } from "@/components/SectionHeading";
-import { FadeIn } from "@/components/FadeIn";
 import {
   staggerContainer,
   cardItem,
   viewport,
   hoverTransition,
 } from "@/lib/motion";
-import { Icon, type IconName } from "@/components/icons";
+import { ProjectLink } from "./ProjectLink";
 import type { ProjectItem } from "../types/project.types";
-
-interface ProjectLinkProps {
-  href: string;
-  icon: IconName;
-  label: string;
-}
-
-function ProjectLink({ href, icon, label }: ProjectLinkProps) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary no-underline hover:underline transition-opacity duration-150 hover:opacity-80 [&_svg]:w-3.75 [&_svg]:h-3.75"
-    >
-      <Icon name={icon} /> {label}
-    </a>
-  );
-}
 
 export function Projects({ projects }: { projects: ProjectItem[] }) {
   return (
@@ -75,7 +56,16 @@ export function Projects({ projects }: { projects: ProjectItem[] }) {
             <div className="p-[18px] flex flex-col flex-1">
               <div className="flex items-center justify-between gap-2.5 mb-1.5">
                 <h3 className="text-h3 font-[650] tracking-[-0.01em] m-0">
-                  {p.name}
+                  {p.page ? (
+                    <Link
+                      href={p.page}
+                      className="text-inherit no-underline hover:text-primary"
+                    >
+                      {p.name}
+                    </Link>
+                  ) : (
+                    p.name
+                  )}
                 </h3>
                 {p.badge && (
                   <span className="shrink-0 font-mono text-[10.5px] font-semibold px-2.25 py-1 rounded-full bg-primary-soft border border-primary-line text-primary whitespace-nowrap">
@@ -96,8 +86,16 @@ export function Projects({ projects }: { projects: ProjectItem[] }) {
                   </span>
                 ))}
               </div>
-              {(p.live || p.code) && (
-                <div className="flex gap-2 mt-3.5">
+              {(p.page || p.live || p.code) && (
+                <div className="flex gap-3 mt-3.5">
+                  {p.page && (
+                    <Link
+                      href={p.page}
+                      className="text-sm font-medium text-primary no-underline hover:underline"
+                    >
+                      Read more
+                    </Link>
+                  )}
                   {p.live && (
                     <ProjectLink href={p.live} icon="external" label="Live" />
                   )}
@@ -110,12 +108,6 @@ export function Projects({ projects }: { projects: ProjectItem[] }) {
           </motion.article>
         ))}
       </motion.div>
-
-      <FadeIn delay={0.2}>
-        <p className="text-center text-muted-foreground font-mono text-sm mt-[30px]">
-          More projects coming soon…
-        </p>
-      </FadeIn>
     </section>
   );
 }

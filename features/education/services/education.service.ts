@@ -7,6 +7,8 @@ export const toEducation = (records: ApiEducation[]): EducationItem[] =>
     id: record.id,
     degree: record.degree,
     school: record.institution,
+    logo: record.institutionLogoUrl || undefined,
+    url: record.institutionUrl || undefined,
     date: formatPeriod(record),
     bullets: toBullets(record.description, record.activities),
   }));

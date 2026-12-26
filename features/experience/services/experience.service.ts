@@ -7,6 +7,8 @@ export const toExperience = (records: ApiExperience[]): ExperienceItem[] =>
     id: record.id,
     role: record.role,
     company: record.company,
+    logo: record.companyLogoUrl || undefined,
+    url: record.companyUrl || undefined,
     date: formatPeriod(record),
     details: [
       record.employmentType,

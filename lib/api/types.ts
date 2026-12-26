@@ -16,7 +16,11 @@ export interface ApiProfile {
   bio?: Blank<string>;
   email?: Blank<string>;
   location?: Blank<string>;
+  phone?: Blank<string>;
   avatarUrl?: Blank<string>;
+  resumeUrl?: Blank<string>;
+  isAvailable?: boolean;
+  availabilityStatus?: Blank<string>;
   stats: { label: string; value: string }[];
   socials: { platform?: Blank<string>; url: string; icon?: Blank<string> }[];
 }
@@ -30,10 +34,20 @@ export interface ApiSettings {
   ogImageUrl?: Blank<string>;
   twitterHandle?: Blank<string>;
   googleSiteVerification?: Blank<string>;
+  bingSiteVerification?: Blank<string>;
+  googleAnalyticsId?: Blank<string>;
+  googleTagManagerId?: Blank<string>;
+  facebookPixelId?: Blank<string>;
+  twitterCardType?: Blank<string>;
+  faviconUrl?: Blank<string>;
+  themeColor?: Blank<string>;
+  footerText?: Blank<string>;
+  maintenanceMode?: boolean;
 }
 
 export interface ApiProject {
   id: string;
+  slug: string;
   title: string;
   description?: Blank<string>;
   technologies: ApiTechnology[];
@@ -41,6 +55,15 @@ export interface ApiProject {
   coverImageUrl?: Blank<string>;
   liveUrl?: Blank<string>;
   repoUrl?: Blank<string>;
+  galleryUrls?: string[];
+  /** The full story, for the project's own page. */
+  content?: Blank<string>;
+  client?: Blank<string>;
+  role?: Blank<string>;
+  highlights?: string[];
+  isFeatured?: boolean;
+  startDate?: Blank<string>;
+  endDate?: Blank<string>;
 }
 
 export interface ApiExperience {
@@ -56,6 +79,8 @@ export interface ApiExperience {
   description?: Blank<string>;
   highlights: string[];
   technologies: string[];
+  companyLogoUrl?: Blank<string>;
+  companyUrl?: Blank<string>;
 }
 
 export interface ApiEducation {
@@ -67,6 +92,8 @@ export interface ApiEducation {
   isCurrent: boolean;
   description?: Blank<string>;
   activities: string[];
+  institutionLogoUrl?: Blank<string>;
+  institutionUrl?: Blank<string>;
 }
 
 export interface ApiCertification {
@@ -74,6 +101,9 @@ export interface ApiCertification {
   name: string;
   issuer: string;
   description?: Blank<string>;
+  issueDate?: Blank<string>;
+  credentialUrl?: Blank<string>;
+  logoUrl?: Blank<string>;
 }
 
 export interface ApiService {
@@ -81,6 +111,16 @@ export interface ApiService {
   title: string;
   description?: Blank<string>;
   icon?: Blank<string>;
+}
+
+export interface ApiTestimonial {
+  id: string;
+  author: string;
+  quote: string;
+  role?: Blank<string>;
+  company?: Blank<string>;
+  avatarUrl?: Blank<string>;
+  rating?: Blank<number>;
 }
 
 export interface Snapshot {
@@ -92,4 +132,5 @@ export interface Snapshot {
   techStack: ApiTechnology[];
   certifications: ApiCertification[];
   services: ApiService[];
+  testimonials: ApiTestimonial[];
 }

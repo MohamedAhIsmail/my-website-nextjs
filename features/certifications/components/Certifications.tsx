@@ -8,6 +8,8 @@ import {
   viewport,
   hoverTransition,
 } from "@/lib/motion";
+import { MaybeLink } from "@/components/MaybeLink";
+import { RecordLogo } from "@/components/RecordLogo";
 import { Icon } from "@/components/icons";
 import type { CertificationItem } from "../types/certification.types";
 
@@ -21,7 +23,7 @@ export function Certifications({
       <SectionHeading
         eyebrow="Certifications"
         title="Always learning"
-        description="Credentials that back up the work — placeholders for now, swap in your own anytime."
+        description="Certificates I've earned along the way."
       />
 
       <motion.div
@@ -39,11 +41,17 @@ export function Certifications({
             whileHover={{ x: 3, transition: hoverTransition }}
             className="flex items-center gap-3.5 border border-border bg-card rounded-xl px-4 py-3.5 transition-[border-color] duration-300 hover:border-primary-line"
           >
-            <span className="w-10 h-10 rounded-[10px] grid place-items-center shrink-0 bg-primary-soft text-primary border border-primary-line [&_svg]:w-5 [&_svg]:h-5">
-              <Icon name="award" />
-            </span>
+            {c.logo ? (
+              <RecordLogo src={c.logo} />
+            ) : (
+              <span className="w-10 h-10 rounded-[10px] grid place-items-center shrink-0 bg-primary-soft text-primary border border-primary-line [&_svg]:w-5 [&_svg]:h-5">
+                <Icon name="award" />
+              </span>
+            )}
             <div>
-              <div className="font-semibold text-body">{c.title}</div>
+              <div className="font-semibold text-body">
+                <MaybeLink href={c.url}>{c.title}</MaybeLink>
+              </div>
               <div className="text-muted-foreground text-sm">{c.subtitle}</div>
             </div>
           </motion.div>

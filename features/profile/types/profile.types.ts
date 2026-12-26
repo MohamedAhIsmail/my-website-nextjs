@@ -5,7 +5,12 @@ export interface Profile {
   role: string;
   location: string;
   email: string;
+  phone: string;
   avatar: string;
+  /** Address of the CV, when one is uploaded. */
+  resume?: string;
+  /** The badge text, set only while open to work. */
+  availability?: string;
   /** One entry per paragraph. */
   about: string[];
 }

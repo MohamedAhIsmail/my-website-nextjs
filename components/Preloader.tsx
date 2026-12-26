@@ -6,6 +6,9 @@ import { EASE } from "@/lib/motion";
 
 const DURATION = 4900;
 
+/* Plays once per visit, not every time the visitor comes back to this page. */
+let played = false;
+
 interface PreloaderProps {
   name: string;
   role: string;
@@ -13,9 +16,10 @@ interface PreloaderProps {
 
 export function Preloader({ name, role }: PreloaderProps) {
   const [firstName, ...otherNames] = name.split(" ");
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(!played);
 
   useEffect(() => {
+    if (played) return;
     document.body.classList.add("preloading");
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -25,6 +29,7 @@ export function Preloader({ name, role }: PreloaderProps) {
   }, []);
 
   function dismiss() {
+    played = true;
     document.body.classList.remove("preloading");
     setVisible(false);
   }

@@ -2,16 +2,19 @@
 
 import { motion } from "framer-motion";
 import { fadeUp, viewport, hoverTransition } from "@/lib/motion";
-import { Icon } from "@/components/icons";
+import { ContactForm } from "./ContactForm";
 import type { SocialItem } from "@/features/profile/types/profile.types";
 
 interface ContactProps {
   email: string;
+  phone: string;
   socials: SocialItem[];
+  /** The backend's address, which messages are sent to. */
+  apiUrl: string;
 }
 
-export function Contact({ email, socials }: ContactProps) {
-  /* The email address already has its own button above. */
+export function Contact({ email, phone, socials, apiUrl }: ContactProps) {
+  /* The email address is already written out above them. */
   const links = socials.filter((s) => !s.href.startsWith("mailto:"));
 
   return (
@@ -32,17 +35,27 @@ export function Contact({ email, socials }: ContactProps) {
           open.
         </p>
 
-        {/* Primary CTA */}
-        {email && (
-          <div className="flex justify-center mt-7.5 relative z-1">
-            <motion.a
-              href={`mailto:${email}`}
-              whileHover={{ y: -2, transition: hoverTransition }}
-              className="inline-flex items-center gap-2 font-semibold text-body px-4.5 py-2.5 rounded-[10px] no-underline bg-primary text-primary-foreground transition-[background-color,color,box-shadow] duration-200 ease-out hover:bg-primary-strong [&_svg]:w-4 [&_svg]:h-4"
-            >
-              <Icon name="mail" /> Contact me
-            </motion.a>
-          </div>
+        <ContactForm apiUrl={apiUrl} />
+
+        {(email || phone) && (
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-7 mb-0 text-sm text-muted-foreground relative z-1">
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                className="text-inherit no-underline hover:text-primary"
+              >
+                {email}
+              </a>
+            )}
+            {phone && (
+              <a
+                href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                className="text-inherit no-underline hover:text-primary"
+              >
+                {phone}
+              </a>
+            )}
+          </p>
         )}
 
         {/* Social icons */}
