@@ -61,7 +61,8 @@ export function JsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify([person, website]),
+        /* Escape < so content can never close the script tag. */
+        __html: JSON.stringify([person, website]).replace(/</g, "\\u003c"),
       }}
     />
   );

@@ -1,25 +1,21 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO } from "@/lib/portfolio-data";
+import { SectionHeading } from "@/components/SectionHeading";
 import { fadeUp, viewport } from "@/lib/motion";
+import type { EducationItem } from "../types/education.types";
 
-export function Education() {
+export function Education({ education }: { education: EducationItem[] }) {
   return (
     <section className="section wrap" id="education">
-      <FadeIn className="mb-10 max-w-160">
-        <span className="eyebrow">Education</span>
-        <h2 className="text-h2 font-bold tracking-[-0.02em] leading-[1.1] mt-3.5 mb-0">
-          Foundations
-        </h2>
-        <p className="text-muted-foreground mt-3 mb-0 text-body-lg max-w-[56ch]">
-          Where I built my computer-science and engineering fundamentals.
-        </p>
-      </FadeIn>
+      <SectionHeading
+        eyebrow="Education"
+        title="Foundations"
+        description="Where I built my computer-science and engineering fundamentals."
+      />
 
       <div className="timeline relative max-w-205">
-        {PORTFOLIO.education.map((e, i) => (
+        {education.map((e, i) => (
           <motion.div
             key={i}
             className="relative pl-9.5 pb-9 last:pb-0"

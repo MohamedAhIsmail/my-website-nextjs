@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { PORTFOLIO } from "@/lib/portfolio-data";
 import {
   EASE,
   staggerContainer,
@@ -10,6 +9,17 @@ import {
   hoverTransition,
 } from "@/lib/motion";
 import { Icon, SocialIcon } from "@/components/icons";
+import type {
+  Profile,
+  SocialItem,
+} from "@/features/profile/types/profile.types";
+import type { FactItem } from "../types/fact.types";
+
+interface HeroProps {
+  profile: Profile;
+  socials: SocialItem[];
+  facts: FactItem[];
+}
 
 /* Each hero element slides up on page load */
 function heroItem(delay: number) {
@@ -20,7 +30,7 @@ function heroItem(delay: number) {
   };
 }
 
-export function Hero() {
+export function Hero({ profile, socials, facts }: HeroProps) {
   return (
     <header
       id="top"
@@ -30,7 +40,7 @@ export function Hero() {
         <motion.div className="flex justify-center mb-6" {...heroItem(0)}>
           <Image
             src="/image.jpg"
-            alt="Mohamed Elsaka — Full Stack Developer"
+            alt={`${profile.name} — ${profile.role}`}
             width={148}
             height={148}
             priority
@@ -42,21 +52,21 @@ export function Hero() {
           className="text-[clamp(1.35rem,1.1rem+1vw,1.75rem)] font-bold leading-[1.1] tracking-[-0.02em] text-foreground m-0"
           {...heroItem(0.1)}
         >
-          {PORTFOLIO.name}
+          {profile.name}
         </motion.h1>
 
         <motion.p
           className="text-body text-muted-foreground font-medium mt-2.5 mb-0"
           {...heroItem(0.18)}
         >
-          {PORTFOLIO.role}
+          {profile.role}
         </motion.p>
 
         <motion.div
           className="flex gap-2.5 mt-5 justify-center"
           {...heroItem(0.26)}
         >
-          {PORTFOLIO.socials.map((s) => (
+          {socials.map((s) => (
             <motion.a
               key={s.id}
               href={s.href}
@@ -77,7 +87,7 @@ export function Hero() {
         </motion.div>
 
         <motion.div className="mt-6 max-w-175 mx-auto" {...heroItem(0.34)}>
-          {PORTFOLIO.about.map((p, i) => (
+          {profile.about.map((p, i) => (
             <p
               key={i}
               className="text-muted-foreground text-body leading-relaxed m-0 text-justify"
@@ -95,7 +105,7 @@ export function Hero() {
           initial="hidden"
           animate="visible"
         >
-          {PORTFOLIO.facts.map((f) => (
+          {facts.map((f) => (
             <motion.div
               key={f.k}
               variants={cardItem}
@@ -105,7 +115,7 @@ export function Hero() {
                 {f.k}
               </div>
               <div className="font-semibold text-sm mt-1.5 flex items-center justify-center gap-2 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-primary">
-                <Icon name={f.icon as never} /> {f.v}
+                <Icon name={f.icon} /> {f.v}
               </div>
             </motion.div>
           ))}

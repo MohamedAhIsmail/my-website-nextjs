@@ -1,11 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { PORTFOLIO } from "@/lib/portfolio-data";
 import { fadeUp, viewport, hoverTransition } from "@/lib/motion";
-import { Icon } from "@/components/icons";
+import { Icon, SocialIcon } from "@/components/icons";
+import type { SocialItem } from "@/features/profile/types/profile.types";
 
-export function Contact() {
+interface ContactProps {
+  email: string;
+  socials: SocialItem[];
+}
+
+export function Contact({ email, socials }: ContactProps) {
+  /* The email address already has its own button above. */
+  const links = socials.filter((s) => !s.href.startsWith("mailto:"));
+
   return (
     <section className="section wrap" id="contact">
       <motion.div
@@ -27,7 +35,7 @@ export function Contact() {
         {/* Primary CTA */}
         <div className="flex justify-center mt-7.5 relative z-1">
           <motion.a
-            href={`mailto:${PORTFOLIO.email}`}
+            href={`mailto:${email}`}
             whileHover={{ y: -2, transition: hoverTransition }}
             className="inline-flex items-center gap-2 font-semibold text-body px-4.5 py-2.5 rounded-[10px] no-underline bg-primary text-primary-foreground transition-[background-color,color,box-shadow] duration-200 ease-out hover:bg-primary-strong [&_svg]:w-4 [&_svg]:h-4"
           >
@@ -37,26 +45,19 @@ export function Contact() {
 
         {/* Social icons */}
         <div className="flex justify-center gap-3 mt-4 relative z-1">
-          <motion.a
-            href={PORTFOLIO.socials[0].href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            whileHover={{ y: -2, transition: hoverTransition }}
-            className="w-10 h-10 grid place-items-center rounded-[10px] border border-border bg-card text-muted-foreground transition-[color,border-color,background-color] duration-200 ease-out hover:text-primary hover:border-primary-line hover:bg-primary-soft [&_svg]:w-4.5 [&_svg]:h-4.5"
-          >
-            <Icon name="github" />
-          </motion.a>
-          <motion.a
-            href={PORTFOLIO.socials[1].href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-            whileHover={{ y: -2, transition: hoverTransition }}
-            className="w-10 h-10 grid place-items-center rounded-[10px] border border-border bg-card text-muted-foreground transition-[color,border-color,background-color] duration-200 ease-out hover:text-primary hover:border-primary-line hover:bg-primary-soft [&_svg]:w-4.5 [&_svg]:h-4.5"
-          >
-            <Icon name="linkedin" />
-          </motion.a>
+          {links.map((s) => (
+            <motion.a
+              key={s.id}
+              href={s.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={s.label}
+              whileHover={{ y: -2, transition: hoverTransition }}
+              className="w-10 h-10 grid place-items-center rounded-[10px] border border-border bg-card text-muted-foreground transition-[color,border-color,background-color] duration-200 ease-out hover:text-primary hover:border-primary-line hover:bg-primary-soft [&_svg]:w-4.5 [&_svg]:h-4.5"
+            >
+              <SocialIcon icon={s.icon} />
+            </motion.a>
+          ))}
         </div>
       </motion.div>
     </section>

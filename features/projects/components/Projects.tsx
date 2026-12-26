@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { SectionHeading } from "@/components/SectionHeading";
 import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO } from "@/lib/portfolio-data";
 import {
   staggerContainer,
   cardItem,
@@ -10,21 +10,16 @@ import {
   hoverTransition,
 } from "@/lib/motion";
 import { Icon } from "@/components/icons";
+import type { ProjectItem } from "../types/project.types";
 
-export function Projects() {
+export function Projects({ projects }: { projects: ProjectItem[] }) {
   return (
     <section className="section wrap" id="projects">
-      <FadeIn className="mb-10 max-w-160">
-        <span className="eyebrow">Projects</span>
-        <h2 className="text-h2 font-bold tracking-[-0.02em] leading-[1.1] mt-3.5 mb-0">
-          Selected work
-        </h2>
-        <p className="text-muted-foreground mt-3 mb-0 text-body-lg max-w-[56ch]">
-          A selection of projects I&apos;ve designed, built and shipped —
-          spanning full-stack products, backend services and frontend
-          applications.
-        </p>
-      </FadeIn>
+      <SectionHeading
+        eyebrow="Projects"
+        title="Selected work"
+        description="A selection of projects I've designed, built and shipped — spanning full-stack products, backend services and frontend applications."
+      />
 
       <motion.div
         className="grid gap-6.5 grid-cols-1 min-[720px]:grid-cols-2 min-[920px]:grid-cols-3"
@@ -34,7 +29,7 @@ export function Projects() {
         whileInView="visible"
         viewport={viewport}
       >
-        {PORTFOLIO.projects.map((p) => (
+        {projects.map((p) => (
           <motion.article
             key={p.name}
             variants={cardItem}

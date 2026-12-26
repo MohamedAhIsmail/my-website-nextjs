@@ -1,8 +1,8 @@
 {
   "url": "https://mohamedelsaka.com",
-  "twitterHandle": "@",
-  "googleVerification": "replace-with-google-search-console-verification-code",
-  "ogImage": "/og-image.png",
+  "twitterHandle": "",
+  "googleVerification": "",
+  "ogImage": "/og-image.jpg",
 
   "title": "Mohamed Elsaka — Full Stack Developer",
   "description": "Full Stack Software Engineer based in Cairo, Egypt. Specialising in React, Next.js, Node.js and NestJS — building fast, scalable web products end to end.",

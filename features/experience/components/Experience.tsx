@@ -1,25 +1,21 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO } from "@/lib/portfolio-data";
+import { SectionHeading } from "@/components/SectionHeading";
 import { fadeUp, viewport } from "@/lib/motion";
+import type { ExperienceItem } from "../types/experience.types";
 
-export function Experience() {
+export function Experience({ experience }: { experience: ExperienceItem[] }) {
   return (
     <section className="section wrap" id="experience">
-      <FadeIn className="mb-10 max-w-160">
-        <span className="eyebrow">Experience</span>
-        <h2 className="text-h2 font-bold tracking-[-0.02em] leading-[1.1] mt-3.5 mb-0">
-          Where I&apos;ve worked
-        </h2>
-        <p className="text-muted-foreground mt-3 mb-0 text-body-lg max-w-[56ch]">
-          My journey across frontend, backend and full-stack roles.
-        </p>
-      </FadeIn>
+      <SectionHeading
+        eyebrow="Experience"
+        title="Where I've worked"
+        description="My journey across frontend, backend and full-stack roles."
+      />
 
       <div className="timeline relative max-w-205">
-        {PORTFOLIO.experience.map((e, i) => (
+        {experience.map((e, i) => (
           <motion.div
             key={i}
             className="relative pl-9.5 pb-9 last:pb-0"

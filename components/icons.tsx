@@ -1,8 +1,6 @@
-"use client";
-
 import type { SVGProps } from "react";
 
-type IconName =
+export type IconName =
   | "code"
   | "server"
   | "layers"
@@ -201,8 +199,9 @@ const paths: Record<IconName, React.ReactNode> = {
   ),
 };
 
+export const ICON_NAMES = Object.keys(paths) as IconName[];
+
 type IconProps = SVGProps<SVGSVGElement> & { name: IconName };
-type BrandIconProps = SVGProps<SVGSVGElement> & { name: IconName };
 
 export function Icon({ name, ...rest }: IconProps) {
   return (
@@ -216,12 +215,12 @@ export function Icon({ name, ...rest }: IconProps) {
       aria-hidden="true"
       {...rest}
     >
-      {paths[name] ?? null}
+      {paths[name]}
     </svg>
   );
 }
 
-export function BrandIcon({ name, ...rest }: BrandIconProps) {
+export function BrandIcon({ name, ...rest }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -230,7 +229,7 @@ export function BrandIcon({ name, ...rest }: BrandIconProps) {
       aria-hidden="true"
       {...rest}
     >
-      {paths[name] ?? null}
+      {paths[name]}
     </svg>
   );
 }

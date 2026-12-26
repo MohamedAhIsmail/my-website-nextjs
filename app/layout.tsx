@@ -5,9 +5,8 @@ import { cn } from "@/lib/utils";
 import { AppProviders } from "@/providers/AppProviders";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
-import profile from "@/data/profile.json";
+import { profile, socials } from "@/features/profile/services/profile.service";
 import seo from "@/data/seo.json";
-import socials from "@/data/socials.json";
 
 const rubik = Rubik({
   subsets: ["latin"],
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: seo.title,
     description: seo.description,
-    creator: seo.twitterHandle,
+    creator: seo.twitterHandle || undefined,
     images: [seo.ogImage],
   },
 
@@ -82,7 +81,7 @@ export const metadata: Metadata = {
   },
 
   verification: {
-    google: seo.googleVerification,
+    google: seo.googleVerification || undefined,
   },
 
   category: "technology",

@@ -50,11 +50,9 @@ export default function Error({
           Something went wrong
         </h2>
 
-        {error.message && (
-          <p className="text-muted-foreground text-body font-mono bg-accent rounded-lg px-4 py-3 mb-6 text-sm break-all">
-            {error.message}
-          </p>
-        )}
+        <p className="text-muted-foreground text-body mt-0 mb-6">
+          Please try again. If it keeps happening, come back a little later.
+        </p>
 
         <div className="flex flex-wrap gap-3 justify-center">
           <button

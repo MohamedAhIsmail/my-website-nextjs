@@ -64,8 +64,16 @@ export default function GlobalError({
           <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 700 }}>
             Critical error
           </h2>
-          <p style={{ margin: 0, fontSize: "0.875rem", color: "#8a8fa8", maxWidth: "36ch" }}>
-            The application encountered an unexpected error and could not recover.
+          <p
+            style={{
+              margin: 0,
+              fontSize: "0.875rem",
+              color: "#8a8fa8",
+              maxWidth: "36ch",
+            }}
+          >
+            The application encountered an unexpected error and could not
+            recover.
           </p>
         </div>
 

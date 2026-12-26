@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO, type TechItem } from "@/lib/portfolio-data";
+import { SectionHeading } from "@/components/SectionHeading";
 import { TECH_ICONS } from "./tech-icons";
+import { useIsMobile } from "../hooks/useIsMobile";
+import type { TechItem } from "../types/tech.types";
 
 function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
   const TechIcon = TECH_ICONS[tech.slug];
@@ -24,60 +25,51 @@ function Hex({ tech, delay }: { tech: TechItem; delay: number }) {
       }}
     >
       <div className="hex-inner">
-        <TechIcon
-          className="tech-ic"
-          aria-hidden="true"
-          style={
-            tech.color
-              ? ({ "--tech-color": `#${tech.color}` } as React.CSSProperties)
-              : undefined
-          }
-        />
+        {TechIcon && (
+          <TechIcon
+            className="tech-ic"
+            aria-hidden="true"
+            style={
+              tech.color
+                ? ({ "--tech-color": `#${tech.color}` } as CSSProperties)
+                : undefined
+            }
+          />
+        )}
         <span className="tech-label">{tech.name}</span>
       </div>
     </motion.div>
   );
 }
 
-const DESKTOP_ROWS = [
-  PORTFOLIO.tech.slice(0, 5),
-  PORTFOLIO.tech.slice(5, 11),
-  PORTFOLIO.tech.slice(11, 16),
-  PORTFOLIO.tech.slice(16, 21),
-];
+/* Row lengths of the honeycomb, top to bottom. */
+const DESKTOP_ROWS = [5, 6, 5, 5];
+const MOBILE_ROWS = [3, 4, 3, 4, 3, 4];
 
-const MOBILE_ROWS = [
-  PORTFOLIO.tech.slice(0, 3),
-  PORTFOLIO.tech.slice(3, 7),
-  PORTFOLIO.tech.slice(7, 10),
-  PORTFOLIO.tech.slice(10, 14),
-  PORTFOLIO.tech.slice(14, 17),
-  PORTFOLIO.tech.slice(17, 21),
-];
+/* Splits items into rows of the given lengths, repeating the pattern when there
+   are more items than it covers, so no technology is ever dropped. */
+function toRows<T>(items: T[], pattern: number[]): T[][] {
+  const rows: T[][] = [];
+  for (let start = 0; start < items.length;) {
+    const size = pattern[rows.length % pattern.length];
+    rows.push(items.slice(start, start + size));
+    start += size;
+  }
+  return rows;
+}
 
-export function Hive() {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 500);
-    check();
-    window.addEventListener("resize", check, { passive: true });
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  const rows = isMobile ? MOBILE_ROWS : DESKTOP_ROWS;
+export function Hive({ tech }: { tech: TechItem[] }) {
+  const isMobile = useIsMobile();
+  const rows = toRows(tech, isMobile ? MOBILE_ROWS : DESKTOP_ROWS);
 
   return (
     <section className="section wrap" id="stack">
-      <FadeIn className="mb-10 text-center">
-        <span className="eyebrow justify-center">Tech stack</span>
-        <h2 className="text-h2 font-bold tracking-[-0.02em] leading-[1.1] mt-3.5 mb-0">
-          Tools I build with
-        </h2>
-        <p className="text-muted-foreground mt-3 mb-0 text-body-lg mx-auto max-w-[56ch]">
-          A focused, battle-tested stack for shipping full-stack products fast.
-        </p>
-      </FadeIn>
+      <SectionHeading
+        eyebrow="Tech stack"
+        title="Tools I build with"
+        description="A focused, battle-tested stack for shipping full-stack products fast."
+        centered
+      />
 
       <div className="flex justify-center">
         <div className="hive">

@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FadeIn } from "@/components/FadeIn";
-import { PORTFOLIO } from "@/lib/portfolio-data";
+import { SectionHeading } from "@/components/SectionHeading";
 import {
   staggerContainer,
   cardItem,
@@ -10,20 +9,20 @@ import {
   hoverTransition,
 } from "@/lib/motion";
 import { Icon } from "@/components/icons";
+import type { CertificationItem } from "../types/certification.types";
 
-export function Certifications() {
+export function Certifications({
+  certifications,
+}: {
+  certifications: CertificationItem[];
+}) {
   return (
     <section className="section wrap" id="certifications">
-      <FadeIn className="mb-10 max-w-160">
-        <span className="eyebrow">Certifications</span>
-        <h2 className="text-h2 font-bold tracking-[-0.02em] leading-[1.1] mt-3.5 mb-0">
-          Always learning
-        </h2>
-        <p className="text-muted-foreground mt-3 mb-0 text-body-lg max-w-[56ch]">
-          Credentials that back up the work — placeholders for now, swap in your
-          own anytime.
-        </p>
-      </FadeIn>
+      <SectionHeading
+        eyebrow="Certifications"
+        title="Always learning"
+        description="Credentials that back up the work — placeholders for now, swap in your own anytime."
+      />
 
       <motion.div
         className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]"
@@ -33,7 +32,7 @@ export function Certifications() {
         whileInView="visible"
         viewport={viewport}
       >
-        {PORTFOLIO.certifications.map((c) => (
+        {certifications.map((c) => (
           <motion.div
             key={c.t}
             variants={cardItem}

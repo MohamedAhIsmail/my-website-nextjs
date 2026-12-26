@@ -19,7 +19,8 @@ export default function NotFound() {
       </p>
 
       <p className="text-muted-foreground text-body-lg max-w-[38ch] mb-10">
-        The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+        The page you&apos;re looking for doesn&apos;t exist or may have been
+        moved.
       </p>
 
       <Link
